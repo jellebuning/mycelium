@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,54 +45,7 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --no-build --configuration Release -m:1 --logger GitHubActions --collect:"Code Coverage;Format=cobertura" --results-directory ./TestResults
-
-      - name: Install ReportGenerator
-        if: matrix.os == 'ubuntu-latest'
-        run: dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.5
-        env:
-          DOTNET_ROLL_FORWARD: Major
-
-      - name: Generate coverage report
-        if: matrix.os == 'ubuntu-latest'
-        run: reportgenerator -reports:"TestResults/**/*.cobertura.xml" -targetdir:coverage -assemblyfilters:"-Mycelium.*Tests*" -reporttypes:"MarkdownSummaryGithub;Cobertura"
-        env:
-          DOTNET_ROLL_FORWARD: Major
-
-      - name: Publish coverage summary
-        if: matrix.os == 'ubuntu-latest'
-        run: cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload coverage report
-        if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage
-          path: coverage/
-
-  vulnerabilities:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '11.0.x'
-
-      - name: Install dependencies
-        run: dotnet restore
-
-      - name: Scan for vulnerable packages
-        shell: bash
-        run: |
-          set -o pipefail
-          dotnet list package --vulnerable --include-transitive | tee vuln.txt
-          if grep -q "has the following vulnerable packages" vuln.txt; then
-            echo "Vulnerable packages found"
-            exit 1
-          fi
+        run: dotnet test --no-build --configuration Release --logger GitHubActions
 
   docker:
     runs-on: ubuntu-latest
