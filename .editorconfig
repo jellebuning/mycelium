@@ -1,0 +1,13 @@
+root = true
+
+[*]
+charset = utf-8
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_diagnostic.CA1852.severity = warning
+
+[**/Migrations/*.cs]
+generated_code = true
