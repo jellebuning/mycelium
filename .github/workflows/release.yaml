@@ -1,17 +1,14 @@
-name: .NET Release
-  
+name: Release
+
+on:
+  release:
+    types: [published]
+
 permissions:
   contents: write
   packages: write
   attestations: write
   id-token: write
-
-on:
-  push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+-beta"
-      - "v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]*"
-      - "v[0-9]+.[0-9]+.[0-9]+"
 
 env:
   REGISTRY: ghcr.io
@@ -19,34 +16,8 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '11.0.x'
-
-      - name: Load nuget cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.nuget/packages
-            !~/.nuget/packages/unwanted
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      - name: Install dependencies
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
-
-      - name: Test
-        run: dotnet test --no-build --configuration Release --logger GitHubActions
+    name: Build & Test
+    uses: ./.github/workflows/build-and-test.yaml
 
   publish:
     needs: test
@@ -55,10 +26,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '11.0.x'
+      - name: Setup .NET environment
+        uses: ./.github/actions/setup-dotnet-env
 
       - name: Publish win-x64
         run: dotnet publish ./src/Mycelium.Api/Mycelium.Api.csproj --configuration Release --output ./publish/win-x64 --self-contained true --runtime win-x64
@@ -89,7 +58,7 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-          
+
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
@@ -106,7 +75,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64
-  
+
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:

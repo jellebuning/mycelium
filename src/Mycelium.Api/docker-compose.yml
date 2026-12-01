@@ -5,8 +5,8 @@ services:
     networks:
       - mycelium_network
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: src/Mycelium.Api/Dockerfile
     ports:
       - "7000:8080"
     environment:

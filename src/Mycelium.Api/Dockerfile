@@ -4,23 +4,22 @@ WORKDIR /app
 EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
-ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Mycelium.Api/Mycelium.Api.csproj", "Mycelium.Api/"]
-COPY ["Mycelium.Api.Application/Mycelium.Api.Application.csproj", "Mycelium.Api.Application/"]
-COPY ["Mycelium.Api.Domain/Mycelium.Api.Domain.csproj", "Mycelium.Api.Domain/"]
-COPY ["Mycelium.Common/Mycelium.Common.csproj", "Mycelium.Common/"]
-COPY ["Mycelium.Api.Infrastructure/Mycelium.Api.Infrastructure.csproj", "Mycelium.Api.Infrastructure/"]
-RUN dotnet restore "Mycelium.Api/Mycelium.Api.csproj"
-COPY . .
-WORKDIR "/src/Mycelium.Api"
-RUN dotnet build "Mycelium.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
-
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "Mycelium.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+COPY ["Directory.Packages.props", "Directory.Build.props", "./"]
+COPY ["src/Mycelium.Api/Mycelium.Api.csproj", "src/Mycelium.Api/"]
+COPY ["src/Mycelium.Api.Auth/Mycelium.Api.Auth.csproj", "src/Mycelium.Api.Auth/"]
+COPY ["src/Mycelium.Api.Core/Mycelium.Api.Core.csproj", "src/Mycelium.Api.Core/"]
+COPY ["src/Mycelium.Api.Devices/Mycelium.Api.Devices.csproj", "src/Mycelium.Api.Devices/"]
+COPY ["src/Mycelium.Api.EntityFramework/Mycelium.Api.EntityFramework.csproj", "src/Mycelium.Api.EntityFramework/"]
+COPY ["src/Mycelium.Api.Organisations/Mycelium.Api.Organisations.csproj", "src/Mycelium.Api.Organisations/"]
+COPY ["src/Mycelium.Api.Users/Mycelium.Api.Users.csproj", "src/Mycelium.Api.Users/"]
+COPY ["src/Mycelium.Common/Mycelium.Common.csproj", "src/Mycelium.Common/"]
+RUN dotnet restore "src/Mycelium.Api/Mycelium.Api.csproj"
+COPY [".editorconfig", "./"]
+COPY ["src/", "src/"]
+RUN dotnet publish "src/Mycelium.Api/Mycelium.Api.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Mycelium.Api.dll"]
