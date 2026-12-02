@@ -7,7 +7,7 @@ using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.DiskCleanup;
 
-public sealed class DiskCleanupHandler(IUserRepository users, IDeviceRepository devices, IDeviceMessenger deviceMessenger, TimeProvider timeProvider)
+public sealed class DiskCleanupHandler(IDeviceRepository devices, IDeviceMessenger deviceMessenger, TimeProvider timeProvider)
     : ICommandHandler<DiskCleanupCommand, Result<DeviceCommandDto>>
 {
     private const int DefaultMinimumAgeHours = 24;
@@ -15,14 +15,7 @@ public sealed class DiskCleanupHandler(IUserRepository users, IDeviceRepository 
 
     public async ValueTask<Result<DeviceCommandDto>> Handle(DiskCleanupCommand command, CancellationToken cancellationToken)
     {
-        var user = await users.GetByIdAsync(command.UserId, cancellationToken);
-
-        if (user is null)
-        {
-            return Error.NotFound("User.NotFound", $"User with ID {command.UserId} was not found.");
-        }
-
-        var device = await devices.GetByIdAndOrganisationIdAsync(command.DeviceId, user.OrganisationId, cancellationToken);
+        var device = await devices.GetByIdAsync(command.DeviceId, cancellationToken);
 
         if (device is null)
         {

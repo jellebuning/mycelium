@@ -15,7 +15,7 @@ public sealed class GetAllDevicesHandler(IUserRepository users, IDeviceRepositor
             return Error.NotFound("User.NotFound", "User not found");
         }
 
-        var organisationDevices = await devices.GetByOrganisationIdAsync(user.OrganisationId, cancellationToken);
+        var organisationDevices = await devices.GetAllAsync(cancellationToken);
         var summaries = organisationDevices
             .Select(d => new DeviceSummaryDto
             {

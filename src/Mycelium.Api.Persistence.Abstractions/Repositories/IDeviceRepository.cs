@@ -16,7 +16,5 @@ public interface IDeviceRepository
 
     Task<Device?> GetByIdWithSoftwareAsync(int id, CancellationToken cancellationToken = default);
 
-    Task<Device?> GetByIdAndOrganisationIdAsync(int id, int organisationId, CancellationToken cancellationToken = default);
-
-    Task<List<Device>> GetByOrganisationIdAsync(int organisationId, CancellationToken cancellationToken = default);
+    Task<List<Device>> GetAllAsync(CancellationToken cancellationToken = default);
 }

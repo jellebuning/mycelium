@@ -1,5 +1,6 @@
 using Mycelium.Api.Features.Devices.v1.RequestRemoteAccess;
 using Mycelium.Api.Messaging.Abstractions;
+using Mycelium.Api.Persistence.Abstractions.Repositories;
 using Mycelium.Api.TestSupport;
 using Mycelium.Contracts.Results;
 using NSubstitute;
@@ -12,9 +13,11 @@ public class RequestRemoteAccessHandlerTests
     [Test]
     public async Task Handle_SendsRemoteAccessRequestForDevice()
     {
+        var devices = Substitute.For<IDeviceRepository>();
+        devices.ExistsByIdAsync(7, Arg.Any<CancellationToken>()).Returns(true);
         var messenger = Substitute.For<IDeviceMessenger>();
         messenger.SendRemoteAccessRequestAsync(7, Arg.Any<CancellationToken>()).Returns(true);
-        var handler = new RequestRemoteAccessHandler(messenger, TimeProvider.System);
+        var handler = new RequestRemoteAccessHandler(devices, messenger, TimeProvider.System);
 
         var result = await handler.Handle(new RequestRemoteAccessCommand(7), CancellationToken.None);
 
@@ -26,14 +29,30 @@ public class RequestRemoteAccessHandlerTests
     [Test]
     public async Task Handle_DeviceNotConnected_ReturnsConflict()
     {
+        var devices = Substitute.For<IDeviceRepository>();
+        devices.ExistsByIdAsync(7, Arg.Any<CancellationToken>()).Returns(true);
         var messenger = Substitute.For<IDeviceMessenger>();
         messenger.SendRemoteAccessRequestAsync(7, Arg.Any<CancellationToken>()).Returns(false);
-        var handler = new RequestRemoteAccessHandler(messenger, TimeProvider.System);
+        var handler = new RequestRemoteAccessHandler(devices, messenger, TimeProvider.System);
 
         var result = await handler.Handle(new RequestRemoteAccessCommand(7), CancellationToken.None);
 
         Assert.That(result.IsSuccess, Is.False);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.Conflict));
         Assert.That(result.Error!.Code, Is.EqualTo("Device.NotConnected"));
+    }
+
+    [Test]
+    public async Task Handle_UnknownOrForeignDevice_ReturnsNotFoundAndSendsNothing()
+    {
+        var devices = Substitute.For<IDeviceRepository>();
+        devices.ExistsByIdAsync(7, Arg.Any<CancellationToken>()).Returns(false);
+        var messenger = Substitute.For<IDeviceMessenger>();
+        var handler = new RequestRemoteAccessHandler(devices, messenger, TimeProvider.System);
+
+        var result = await handler.Handle(new RequestRemoteAccessCommand(7), CancellationToken.None);
+
+        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
+        await messenger.DidNotReceiveWithAnyArgs().SendRemoteAccessRequestAsync(default, default);
     }
 }

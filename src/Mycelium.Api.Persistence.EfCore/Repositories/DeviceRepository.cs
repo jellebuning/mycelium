@@ -32,13 +32,6 @@ public sealed class DeviceRepository(AppDbContext dbContext) : IDeviceRepository
             .Include(device => device.Software)
             .FirstOrDefaultAsync(device => device.Id == id, cancellationToken);
 
-    public Task<Device?> GetByIdAndOrganisationIdAsync(int id, int organisationId, CancellationToken cancellationToken = default) =>
-        dbContext.Devices.FirstOrDefaultAsync(
-            device => device.Id == id && device.OrganisationId == organisationId,
-            cancellationToken);
-
-    public Task<List<Device>> GetByOrganisationIdAsync(int organisationId, CancellationToken cancellationToken = default) =>
-        dbContext.Devices
-            .Where(device => device.OrganisationId == organisationId)
-            .ToListAsync(cancellationToken);
+    public Task<List<Device>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        dbContext.Devices.ToListAsync(cancellationToken);
 }

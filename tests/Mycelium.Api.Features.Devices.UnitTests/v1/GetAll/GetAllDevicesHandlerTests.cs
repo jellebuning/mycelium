@@ -12,7 +12,8 @@ public class GetAllDevicesHandlerTests
     [Test]
     public async Task Handle_UserNotFound_ReturnsNotFound()
     {
-        await using var dbContext = TestDbContextFactory.Create();
+        var databaseName = Guid.NewGuid().ToString();
+        await using var dbContext = TestDbContextFactory.Create(databaseName, organisationId: null);
         var handler = new GetAllDevicesHandler(new UserRepository(dbContext), new DeviceRepository(dbContext), TimeProvider.System);
 
         var result = await handler.Handle(new GetAllDevicesQuery(1), CancellationToken.None);
@@ -24,7 +25,8 @@ public class GetAllDevicesHandlerTests
     [Test]
     public async Task Handle_UserFound_ReturnsOnlyOrganisationDevicesWithActiveCount()
     {
-        await using var dbContext = TestDbContextFactory.Create();
+        var databaseName = Guid.NewGuid().ToString();
+        await using var dbContext = TestDbContextFactory.Create(databaseName, organisationId: null);
         var organisation = new Organisation { Hash = Guid.NewGuid() };
         var otherOrganisation = new Organisation { Hash = Guid.NewGuid() };
         var user = new User { Email = "a@b.com", Password = "hash", Organisation = organisation, OrganisationId = 0 };
@@ -39,7 +41,8 @@ public class GetAllDevicesHandlerTests
         dbContext.Organisations.AddRange(organisation, otherOrganisation);
         await dbContext.SaveChangesAsync();
 
-        var handler = new GetAllDevicesHandler(new UserRepository(dbContext), new DeviceRepository(dbContext), TimeProvider.System);
+        await using var callerContext = TestDbContextFactory.Create(databaseName, organisation.Id);
+        var handler = new GetAllDevicesHandler(new UserRepository(callerContext), new DeviceRepository(callerContext), TimeProvider.System);
         var result = await handler.Handle(new GetAllDevicesQuery(user.Id), CancellationToken.None);
 
         Assert.That(result.IsSuccess, Is.True);

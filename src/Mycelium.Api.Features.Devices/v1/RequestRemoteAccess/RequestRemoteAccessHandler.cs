@@ -1,15 +1,21 @@
 using Mediator;
 using Mycelium.Api.Messaging.Abstractions;
+using Mycelium.Api.Persistence.Abstractions.Repositories;
 using Mycelium.Contracts.DTO.Device.Commands;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.RequestRemoteAccess;
 
-public sealed class RequestRemoteAccessHandler(IDeviceMessenger deviceMessenger, TimeProvider timeProvider)
+public sealed class RequestRemoteAccessHandler(IDeviceRepository devices, IDeviceMessenger deviceMessenger, TimeProvider timeProvider)
     : ICommandHandler<RequestRemoteAccessCommand, Result<DeviceCommandDto>>
 {
     public async ValueTask<Result<DeviceCommandDto>> Handle(RequestRemoteAccessCommand command, CancellationToken cancellationToken)
     {
+        if (!await devices.ExistsByIdAsync(command.DeviceId, cancellationToken))
+        {
+            return Error.NotFound("Device.NotFound", $"Device with ID {command.DeviceId} was not found.");
+        }
+
         var sent = await deviceMessenger.SendRemoteAccessRequestAsync(command.DeviceId, cancellationToken);
         if (!sent)
         {

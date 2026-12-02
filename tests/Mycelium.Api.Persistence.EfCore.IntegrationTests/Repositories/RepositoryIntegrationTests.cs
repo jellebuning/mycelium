@@ -90,11 +90,8 @@ public class RepositoryIntegrationTests
     {
         await using var context = database.CreateContext();
         var repository = new DeviceRepository(context);
-        var otherOrganisationId = await context.Organisations.Where(organisation => organisation.Id != organisationId).Select(organisation => organisation.Id).FirstAsync();
 
-        Assert.That(await repository.GetByIdAndOrganisationIdAsync(deviceId, organisationId), Is.Not.Null);
-        Assert.That(await repository.GetByIdAndOrganisationIdAsync(deviceId, otherOrganisationId), Is.Null);
-        Assert.That((await repository.GetByOrganisationIdAsync(organisationId)).Select(device => device.Name), Is.EquivalentTo(new[] { "Laptop", "Other" }));
+        Assert.That((await repository.GetAllAsync()).Select(device => device.Name), Is.EquivalentTo(new[] { "Laptop", "Other" }));
         Assert.That(await repository.ExistsByIdAsync(deviceId), Is.True);
         Assert.That(await repository.ExistsByIdAsync(deviceId + 1000), Is.False);
     }

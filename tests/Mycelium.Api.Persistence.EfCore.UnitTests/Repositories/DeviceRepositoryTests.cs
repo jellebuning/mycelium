@@ -98,21 +98,20 @@ public class DeviceRepositoryTests
     }
 
     [Test]
-    public async Task GetByIdAndOrganisationIdAsync_OnlyReturnsDevicesOfThatOrganisation()
+    public async Task GetByIdAsync_ForADeviceOfAnotherOrganisation_ReturnsNull()
     {
-        await using var context = database.CreateContext();
-        var repository = new DeviceRepository(context);
+        await using var context = database.CreateContext(otherOrganisationId);
 
-        Assert.That(await repository.GetByIdAndOrganisationIdAsync(deviceId, organisationId), Is.Not.Null);
-        Assert.That(await repository.GetByIdAndOrganisationIdAsync(deviceId, otherOrganisationId), Is.Null);
+        Assert.That(await new DeviceRepository(context).GetByIdAsync(deviceId), Is.Null);
+        Assert.That(await new DeviceRepository(context).ExistsByIdAsync(deviceId), Is.False);
     }
 
     [Test]
-    public async Task GetByOrganisationIdAsync_ReturnsOnlyThatOrganisationsDevices()
+    public async Task GetAllAsync_ReturnsOnlyTheCallersOrganisationsDevices()
     {
-        await using var context = database.CreateContext();
+        await using var context = database.CreateContext(organisationId);
 
-        var devices = await new DeviceRepository(context).GetByOrganisationIdAsync(organisationId);
+        var devices = await new DeviceRepository(context).GetAllAsync();
 
         Assert.That(devices.Select(device => device.Name), Is.EquivalentTo(new[] { "Device 1", "Device 2" }));
     }

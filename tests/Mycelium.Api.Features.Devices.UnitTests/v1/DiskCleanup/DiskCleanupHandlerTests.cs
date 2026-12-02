@@ -23,18 +23,18 @@ public class DiskCleanupHandlerTests
         messenger = Substitute.For<IDeviceMessenger>();
         messenger.SendDiskCleanupRequestAsync(Arg.Any<int>(), Arg.Any<DiskCleanupMessage>(), Arg.Any<CancellationToken>())
             .Returns(true);
-        handler = new DiskCleanupHandler(new UserRepository(dbContext), new DeviceRepository(dbContext), messenger, TimeProvider.System);
+        handler = new DiskCleanupHandler(new DeviceRepository(dbContext), messenger, TimeProvider.System);
     }
 
     [TearDown]
     public void TearDown() => dbContext.Dispose();
 
     [Test]
-    public async Task Handle_DeviceInUsersOrganisationAndOnline_SendsDefaultMessage()
+    public async Task Handle_OnlineDevice_SendsDefaultMessage()
     {
-        var (user, device) = await SeedAsync(DateTime.UtcNow);
+        var device = await SeedAsync(DateTime.UtcNow);
 
-        var result = await handler.Handle(new DiskCleanupCommand(device.Id, user.Id, null, null), CancellationToken.None);
+        var result = await handler.Handle(new DiskCleanupCommand(device.Id, null, null), CancellationToken.None);
 
         Assert.That(result.IsSuccess, Is.True);
         await messenger.Received(1).SendDiskCleanupRequestAsync(
@@ -46,9 +46,9 @@ public class DiskCleanupHandlerTests
     [Test]
     public async Task Handle_CustomOptions_AreSentInTheMessage()
     {
-        var (user, device) = await SeedAsync(DateTime.UtcNow);
+        var device = await SeedAsync(DateTime.UtcNow);
 
-        await handler.Handle(new DiskCleanupCommand(device.Id, user.Id, 48, 14), CancellationToken.None);
+        await handler.Handle(new DiskCleanupCommand(device.Id, 48, 14), CancellationToken.None);
 
         await messenger.Received(1).SendDiskCleanupRequestAsync(
             device.Id,
@@ -57,38 +57,9 @@ public class DiskCleanupHandlerTests
     }
 
     [Test]
-    public async Task Handle_DeviceInOtherOrganisation_ReturnsNotFoundAndSendsNothing()
-    {
-        var (user, _) = await SeedAsync(DateTime.UtcNow);
-        var otherOrganisation = new Organisation { Hash = Guid.NewGuid() };
-        dbContext.Organisations.Add(otherOrganisation);
-        await dbContext.SaveChangesAsync();
-        var foreignDevice = new Device { Name = "Foreign", OrganisationId = otherOrganisation.Id, LastActive = DateTime.UtcNow };
-        dbContext.Devices.Add(foreignDevice);
-        await dbContext.SaveChangesAsync();
-
-        var result = await handler.Handle(new DiskCleanupCommand(foreignDevice.Id, user.Id, null, null), CancellationToken.None);
-
-        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
-        await messenger.DidNotReceiveWithAnyArgs().SendDiskCleanupRequestAsync(default, default!, default);
-    }
-
-    [Test]
     public async Task Handle_UnknownDevice_ReturnsNotFound()
     {
-        var (user, _) = await SeedAsync(DateTime.UtcNow);
-
-        var result = await handler.Handle(new DiskCleanupCommand(9999, user.Id, null, null), CancellationToken.None);
-
-        Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
-    }
-
-    [Test]
-    public async Task Handle_UnknownUser_ReturnsNotFound()
-    {
-        var (_, device) = await SeedAsync(DateTime.UtcNow);
-
-        var result = await handler.Handle(new DiskCleanupCommand(device.Id, 9999, null, null), CancellationToken.None);
+        var result = await handler.Handle(new DiskCleanupCommand(9999, null, null), CancellationToken.None);
 
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.NotFound));
     }
@@ -96,9 +67,9 @@ public class DiskCleanupHandlerTests
     [Test]
     public async Task Handle_OfflineDevice_ReturnsFailedResultWithoutThrowing()
     {
-        var (user, device) = await SeedAsync(DateTime.UtcNow.AddMinutes(-10));
+        var device = await SeedAsync(DateTime.UtcNow.AddMinutes(-10));
 
-        var result = await handler.Handle(new DiskCleanupCommand(device.Id, user.Id, null, null), CancellationToken.None);
+        var result = await handler.Handle(new DiskCleanupCommand(device.Id, null, null), CancellationToken.None);
 
         Assert.That(result.IsSuccess, Is.False);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.Conflict));
@@ -108,28 +79,26 @@ public class DiskCleanupHandlerTests
     [Test]
     public async Task Handle_NoConnectedClient_ReturnsFailedResult()
     {
-        var (user, device) = await SeedAsync(DateTime.UtcNow);
+        var device = await SeedAsync(DateTime.UtcNow);
         messenger.SendDiskCleanupRequestAsync(Arg.Any<int>(), Arg.Any<DiskCleanupMessage>(), Arg.Any<CancellationToken>())
             .Returns(false);
 
-        var result = await handler.Handle(new DiskCleanupCommand(device.Id, user.Id, null, null), CancellationToken.None);
+        var result = await handler.Handle(new DiskCleanupCommand(device.Id, null, null), CancellationToken.None);
 
         Assert.That(result.IsSuccess, Is.False);
         Assert.That(result.Error!.Type, Is.EqualTo(ErrorType.Conflict));
     }
 
-    private async Task<(User user, Device device)> SeedAsync(DateTime lastActive)
+    private async Task<Device> SeedAsync(DateTime lastActive)
     {
         var organisation = new Organisation { Hash = Guid.NewGuid() };
         dbContext.Organisations.Add(organisation);
         await dbContext.SaveChangesAsync();
 
-        var user = new User { Email = "user@test.nl", Password = "x", OrganisationId = organisation.Id };
         var device = new Device { Name = "Device", OrganisationId = organisation.Id, LastActive = lastActive };
-        dbContext.Users.Add(user);
         dbContext.Devices.Add(device);
         await dbContext.SaveChangesAsync();
 
-        return (user, device);
+        return device;
     }
 }
