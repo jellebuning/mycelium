@@ -1,0 +1,39 @@
+using Mediator;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Mycelium.Api.Features.Devices.v1.RestartDevice;
+using Mycelium.Contracts.DTO.Device.Commands;
+using Mycelium.Contracts.Results;
+using NSubstitute;
+using NUnit.Framework;
+
+namespace Mycelium.Api.Features.Devices.UnitTests.v1.RestartDevice;
+
+public class RestartDeviceEndpointTests
+{
+    [Test]
+    public async Task HandleAsync_ForwardsTheRequestToTheMediatorAndReturnsTheValue()
+    {
+        var mediator = Substitute.For<IMediator>();
+        var request = new RestartDeviceCommand(5);
+        mediator.Send(request, Arg.Any<CancellationToken>()).Returns(new ValueTask<Result<DeviceCommandDto>>(new DeviceCommandDto(5, DateTime.UtcNow)));
+
+        var result = await RestartDeviceEndpoint.HandleAsync(5, mediator, CancellationToken.None);
+
+        await mediator.Received(1).Send(request, Arg.Any<CancellationToken>());
+        Assert.That(result, Is.InstanceOf<JsonHttpResult<DeviceCommandDto>>());
+    }
+
+    [Test]
+    public async Task HandleAsync_WhenTheHandlerFails_MapsTheErrorToAProblemResponse()
+    {
+        var mediator = Substitute.For<IMediator>();
+        var request = new RestartDeviceCommand(5);
+        mediator.Send(request, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<Result<DeviceCommandDto>>(Error.NotFound("Test.NotFound", "missing")));
+
+        var result = await RestartDeviceEndpoint.HandleAsync(5, mediator, CancellationToken.None);
+
+        Assert.That(((IStatusCodeHttpResult)result).StatusCode, Is.EqualTo(StatusCodes.Status404NotFound));
+    }
+}

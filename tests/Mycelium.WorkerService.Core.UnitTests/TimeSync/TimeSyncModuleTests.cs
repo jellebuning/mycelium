@@ -19,14 +19,3 @@ public class TimeSyncModuleTests
         await synchronizer.Received(1).Synchronize();
     }
 }
-
-public class PlaceholderModuleTests
-{
-    [Test]
-    public void Execute_ThrowsNotImplemented()
-    {
-        var module = new PlaceholderModule();
-
-        Assert.ThrowsAsync<NotImplementedException>(async () => await module.Execute(CancellationToken.None));
-    }
-}

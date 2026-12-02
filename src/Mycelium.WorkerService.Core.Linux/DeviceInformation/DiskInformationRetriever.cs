@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Mycelium.Common.DTO.Device;
+using Mycelium.Contracts.DTO.Device.Disks;
 using Mycelium.WorkerService.Common.Helpers;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 

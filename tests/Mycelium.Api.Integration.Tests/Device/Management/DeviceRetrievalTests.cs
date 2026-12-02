@@ -1,7 +1,7 @@
-using Mycelium.Api.Devices.Get.All.v1;
+using Mycelium.Api.Features.Devices.v1.GetAll;
 using Mycelium.Api.IntegrationTests.Common;
 using NUnit.Framework;
-using DeviceEntity = Mycelium.Api.EntityFramework.Entities.Device;
+using DeviceEntity = Mycelium.Api.Persistence.Entities.Device;
 
 namespace Mycelium.Api.IntegrationTests.Device.Management;
 

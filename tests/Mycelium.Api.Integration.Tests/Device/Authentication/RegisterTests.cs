@@ -1,5 +1,5 @@
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Common.DTO.Device;
+using Mycelium.Contracts.DTO.Device.Registration;
 using NUnit.Framework;
 
 namespace Mycelium.Api.IntegrationTests.Device.Authentication;

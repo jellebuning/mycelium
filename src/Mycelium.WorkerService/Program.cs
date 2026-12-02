@@ -1,4 +1,3 @@
-using Serilog;
 using System.Net.Http.Headers;
 using Mycelium.WorkerService.Common.Api;
 using Mycelium.WorkerService.Common.Api.Interfaces;
@@ -6,6 +5,7 @@ using Mycelium.WorkerService.Common.Services;
 using Mycelium.WorkerService.Common.Services.Interfaces;
 using Mycelium.WorkerService.Extensions;
 using Mycelium.WorkerService.Services;
+using Serilog;
 
 try
 {

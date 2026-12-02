@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
-using Mycelium.Common.DTO.Device;
+using Mycelium.Contracts.DTO.Auth;
+using Mycelium.Contracts.DTO.Device.Registration;
 using Mycelium.WorkerService.Common.Services.Interfaces;
-using RefreshTokenResponse = Mycelium.WorkerService.Common.DTO.DeviceTokenResponse;
 
 namespace Mycelium.WorkerService.Common.Services;
 
@@ -20,11 +20,11 @@ public class CredentialManager(IConfiguration configuration) : ICredentialManage
         await File.WriteAllTextAsync(Path, JsonSerializer.Serialize(deviceTokenResponse));
     }
 
-    public async Task SetTokensAsync(RefreshTokenResponse refreshTokenResponse)
+    public async Task SetTokensAsync(TokenDto tokens)
     {
         var deviceModel = await GetDeviceDetailsAsync() ?? throw new Exception("No model in storage");
-        deviceModel.AccessToken = refreshTokenResponse.AccessToken;
-        deviceModel.RefreshToken = refreshTokenResponse.RefreshToken;
+        deviceModel.AccessToken = tokens.AccessToken;
+        deviceModel.RefreshToken = tokens.RefreshToken;
         await SetDeviceDetailsAsync(deviceModel);
     }
 

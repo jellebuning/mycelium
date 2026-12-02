@@ -1,4 +1,4 @@
-using Mycelium.Common.DTO.Device;
+using Mycelium.Contracts.DTO.Device.Security;
 
 namespace Mycelium.WorkerService.Core.Windows.DeviceInformation.Interfaces;
 

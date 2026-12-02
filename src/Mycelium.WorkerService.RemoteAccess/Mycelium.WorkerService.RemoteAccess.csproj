@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Mycelium.Common\Mycelium.Common.csproj" />
+    <ProjectReference Include="..\Mycelium.Contracts\Mycelium.Contracts.csproj" />
     <ProjectReference Include="..\Mycelium.WorkerService.Common\Mycelium.WorkerService.Common.csproj" />
   </ItemGroup>
 

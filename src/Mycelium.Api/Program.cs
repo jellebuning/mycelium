@@ -1,13 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Json;
-using Microsoft.EntityFrameworkCore;
-using Mycelium.Api.Auth;
-using Mycelium.Api.Core;
-using Mycelium.Api.Core.Endpoints;
-using Mycelium.Api.Devices;
-using Mycelium.Api.Devices.SignalR;
-using Mycelium.Api.EntityFramework;
-using Mycelium.Api.EntityFramework.Persistence;
+using Mycelium.Api;
+using Mycelium.Api.Authentication;
+using Mycelium.Api.Endpoints;
+using Mycelium.Api.Messaging.SignalR;
+using Mycelium.Api.Messaging.SignalR.Hubs;
+using Mycelium.Api.Persistence.Abstractions;
+using Mycelium.Api.Persistence.EfCore;
 using Serilog;
 using Serilog.Events;
 
@@ -22,7 +21,8 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
+    builder.Services.AddSingleton(TimeProvider.System);
+    builder.Services.AddMediatorHandlers();
 
     builder.Services.Configure<JsonOptions>(options =>
     {
@@ -31,10 +31,10 @@ try
     });
 
     builder.Services
-        .AddApiCore()
-        .AddPersistence(builder.Configuration)
-        .AddAuth(builder.Configuration)
-        .AddDevicesFeature()
+        .AddEndpoints()
+        .AddEfCorePersistence(builder.Configuration)
+        .AddJwtAuthentication(builder.Configuration)
+        .AddSignalRMessaging()
         .AddHttpContextAccessor()
         .AddProblemDetails();
 
@@ -55,8 +55,8 @@ try
 
     using (var scope = app.Services.CreateScope())
     {
-        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (dbContext.Database.IsRelational()) dbContext.Database.Migrate();
+        var migrator = scope.ServiceProvider.GetRequiredService<IDatabaseMigrator>();
+        await migrator.MigrateAsync();
     }
 
     await app.RunAsync();

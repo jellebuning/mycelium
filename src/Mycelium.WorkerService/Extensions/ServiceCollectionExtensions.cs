@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.SignalR.Client;
-using Mycelium.Common.SignalR;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.Common.Consumer;
 using Mycelium.WorkerService.Common.Consumer.Interfaces;
 using Mycelium.WorkerService.Common.Module;
 using Mycelium.WorkerService.Common.Module.Interfaces;
 using Mycelium.WorkerService.Core.DeviceInformation;
+using Mycelium.WorkerService.Core.DiskCleanup;
 using Mycelium.WorkerService.Core.Linux;
 using Mycelium.WorkerService.Core.Ping;
 using Mycelium.WorkerService.Core.RestartDevice;
@@ -35,9 +36,7 @@ public static class ServiceCollectionExtensions
 
         public IServiceCollection AddStartupModules()
         {
-            services
-                .AddStartupTask<TimeSyncModule>()
-                .AddStartupTask<PlaceholderModule>();
+            services.AddStartupTask<TimeSyncModule>();
             return services;
         }
 
@@ -57,7 +56,8 @@ public static class ServiceCollectionExtensions
             services
                 .AddConsumer<RestartDeviceModule, RestartDeviceMessage>(config => config.Connection = hubConnection)
                 .AddConsumer<RemoteAccessModule, RemoteAccessMessage>(config => config.Connection = hubConnection)
-                .AddConsumer<SecurityScanModule, SecurityScanMessage>(config => config.Connection = hubConnection);
+                .AddConsumer<SecurityScanModule, SecurityScanMessage>(config => config.Connection = hubConnection)
+                .AddConsumer<DiskCleanupModule, DiskCleanupMessage>(config => config.Connection = hubConnection);
 
             return services;
         }

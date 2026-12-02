@@ -1,7 +1,7 @@
-using Mycelium.Api.Auth.Dto;
-using Mycelium.Api.Auth.VerifyTotp.v1;
+using Mycelium.Api.Features.Identity.Dto;
+using Mycelium.Api.Features.Identity.v1.Register;
+using Mycelium.Api.Features.Identity.v1.VerifyTotp;
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Api.Users.Register.v1;
 using NUnit.Framework;
 using OtpNet;
 

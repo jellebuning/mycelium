@@ -1,11 +1,11 @@
-using Mycelium.Common.DTO.Device;
-using RefreshTokenResponse = Mycelium.WorkerService.Common.DTO.DeviceTokenResponse;
+using Mycelium.Contracts.DTO.Auth;
+using Mycelium.Contracts.DTO.Device.Registration;
 
 namespace Mycelium.WorkerService.Common.Services.Interfaces;
 
 public interface ICredentialManager
 {
     public Task SetDeviceDetailsAsync(DeviceTokenResponse deviceTokenResponse);
-    public Task SetTokensAsync(RefreshTokenResponse refreshTokenResponse);
+    public Task SetTokensAsync(TokenDto tokens);
     public Task<DeviceTokenResponse?> GetDeviceDetailsAsync();
 }
