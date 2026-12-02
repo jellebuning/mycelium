@@ -30,6 +30,7 @@ public sealed class RegisterDeviceHandler(IOrganisationRepository organisations,
         {
             new("Id", device.Id.ToString()),
             new("Name", device.Name),
+            new("OrganisationId", organisation.Id.ToString()),
             new(ClaimTypes.Role, "Device"),
         };
 

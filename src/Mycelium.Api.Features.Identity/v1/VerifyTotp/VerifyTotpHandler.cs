@@ -32,6 +32,7 @@ public sealed class VerifyTotpHandler(IUserRepository users, IUnitOfWork unitOfW
         var claims = new List<Claim>
         {
             new("Id", user.Id.ToString()),
+            new("OrganisationId", user.OrganisationId.ToString()),
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Role, user.Type.ToString()),
         };

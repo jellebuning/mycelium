@@ -19,8 +19,8 @@ public static class AuthenticationExtensions
 
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("User", policy => policy.RequireRole("User"));
-            options.AddPolicy("Device", policy => policy.RequireRole("Device"));
+            options.AddPolicy("User", policy => policy.RequireRole("User").RequireClaim("OrganisationId"));
+            options.AddPolicy("Device", policy => policy.RequireRole("Device").RequireClaim("OrganisationId"));
         });
 
         services
