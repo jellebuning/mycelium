@@ -32,7 +32,7 @@ public sealed class RefreshTokenHandler(IUserRepository users, IDeviceRepository
                 await unitOfWork.SaveChangesAsync(cancellationToken);
                 return new TokenDto
                 {
-                    AccessToken = tokenGenerator.GenerateAccessToken(principal.Claims),
+                    AccessToken = tokenGenerator.GenerateAccessToken(WithOrganisation(principal, user.OrganisationId)),
                     RefreshToken = userRefreshToken
                 };
 
@@ -48,7 +48,7 @@ public sealed class RefreshTokenHandler(IUserRepository users, IDeviceRepository
                 await unitOfWork.SaveChangesAsync(cancellationToken);
                 return new TokenDto
                 {
-                    AccessToken = tokenGenerator.GenerateAccessToken(principal.Claims),
+                    AccessToken = tokenGenerator.GenerateAccessToken(WithOrganisation(principal, device.OrganisationId)),
                     RefreshToken = deviceRefreshToken
                 };
 
@@ -56,4 +56,9 @@ public sealed class RefreshTokenHandler(IUserRepository users, IDeviceRepository
                 throw new InvalidOperationException($"Invalid role '{role}' in refresh token claims.");
         }
     }
+
+    private static IEnumerable<Claim> WithOrganisation(ClaimsPrincipal principal, int organisationId) =>
+        principal.Claims
+            .Where(claim => claim.Type != "OrganisationId")
+            .Append(new Claim("OrganisationId", organisationId.ToString()));
 }

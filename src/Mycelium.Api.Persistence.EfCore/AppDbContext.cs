@@ -26,6 +26,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         modelBuilder.Entity<Device>().HasQueryFilter(device => OrganisationId == null || device.OrganisationId == OrganisationId);
+        modelBuilder.Entity<Organisation>().HasQueryFilter(organisation => OrganisationId == null || organisation.Id == OrganisationId);
         modelBuilder.Entity<User>().HasQueryFilter(user => OrganisationId == null || user.OrganisationId == OrganisationId);
     }
 }

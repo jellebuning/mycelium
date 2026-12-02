@@ -172,4 +172,40 @@ public class RefreshTokenHandlerTests
         Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await handler.Handle(new RefreshTokenCommand("expired-access-token", "token"), CancellationToken.None));
     }
+
+    [TestCase("User")]
+    [TestCase("Device")]
+    public async Task Handle_ReissuedAccessToken_CarriesTheOrganisationClaimFromTheStoredRecord(string role)
+    {
+        await using var dbContext = CreateDbContext();
+        int id;
+        if (role == "User")
+        {
+            var user = new User { OrganisationId = 42, Email = "u@example.com", Password = "hash", RefreshToken = "valid", RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(1) };
+            dbContext.Users.Add(user);
+            await dbContext.SaveChangesAsync();
+            id = user.Id;
+        }
+        else
+        {
+            var device = new Device { OrganisationId = 42, Name = "D", RefreshToken = "valid" };
+            dbContext.Devices.Add(device);
+            await dbContext.SaveChangesAsync();
+            id = device.Id;
+        }
+
+        var staleClaims = CreatePrincipal(id.ToString(), role);
+        ((ClaimsIdentity)staleClaims.Identity!).AddClaim(new Claim("OrganisationId", "999"));
+        var tokenGenerator = Substitute.For<ITokenGenerator>();
+        tokenGenerator.GetPrincipalFromExpiredToken(Arg.Any<string>()).Returns(staleClaims);
+        tokenGenerator.GenerateRefreshToken().Returns("new-refresh-token");
+        IEnumerable<Claim>? issued = null;
+        tokenGenerator.GenerateAccessToken(Arg.Do<IEnumerable<Claim>>(claims => issued = claims.ToList())).Returns("new-access-token");
+        var handler = new RefreshTokenHandler(new UserRepository(dbContext), new DeviceRepository(dbContext), new UnitOfWork(dbContext), tokenGenerator, TimeProvider.System);
+
+        var result = await handler.Handle(new RefreshTokenCommand("expired", "valid"), CancellationToken.None);
+
+        Assert.That(result.IsSuccess, Is.True);
+        Assert.That(issued!.Where(claim => claim.Type == "OrganisationId").Select(claim => claim.Value), Is.EqualTo(new[] { "42" }));
+    }
 }
