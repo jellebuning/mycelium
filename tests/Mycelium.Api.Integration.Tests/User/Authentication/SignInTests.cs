@@ -1,5 +1,5 @@
+using Mycelium.Api.Features.Identity.v1.Register;
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Api.Users.Register.v1;
 using NUnit.Framework;
 
 namespace Mycelium.Api.IntegrationTests.User.Authentication;

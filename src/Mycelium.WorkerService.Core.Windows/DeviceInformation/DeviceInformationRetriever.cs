@@ -1,4 +1,4 @@
-using Mycelium.Common.DTO.Device.Information;
+using Mycelium.Contracts.Dto.Device.Information;
 using Mycelium.WorkerService.Common.Hardware;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 using Mycelium.WorkerService.Core.Windows.Wmi;

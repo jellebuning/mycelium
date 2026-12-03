@@ -1,8 +1,9 @@
 using System.Net.Http.Headers;
-using Mycelium.Api.Auth.Dto;
-using Mycelium.Api.Auth.VerifyTotp.v1;
-using Mycelium.Api.Users.Register.v1;
-using Mycelium.Common.DTO.Device;
+using Mycelium.Api.Features.Identity.Dto;
+using Mycelium.Api.Features.Identity.v1.Register;
+using Mycelium.Api.Features.Identity.v1.VerifyTotp;
+using Mycelium.Contracts.Dto.Auth;
+using Mycelium.Contracts.Dto.Device.Registration;
 using OtpNet;
 
 namespace Mycelium.Api.IntegrationTests.Common;

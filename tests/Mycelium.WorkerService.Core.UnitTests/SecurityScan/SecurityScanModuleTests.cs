@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Mycelium.Common.SignalR;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.Core.SecurityScan;
 using Mycelium.WorkerService.Core.UnitTests.TestSupport;
 using NSubstitute;

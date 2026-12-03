@@ -3,8 +3,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Mycelium.Contracts.Dto.Auth;
 using Mycelium.WorkerService.Common.Api.Extensions;
-using Mycelium.WorkerService.Common.DTO;
 using Mycelium.WorkerService.Common.Services.Interfaces;
 
 namespace Mycelium.WorkerService.Common.Api;
@@ -31,7 +31,7 @@ public class AuthenticationDelegatingHandler(IConfiguration configuration, ICred
         return response;
     }
     
-    private async Task<DeviceTokenResponse> RefreshTokenAsync(CancellationToken cancellationToken)
+    private async Task<TokenDto> RefreshTokenAsync(CancellationToken cancellationToken)
     {
         var httpRequestMessage = new HttpRequestMessage
         {
@@ -47,8 +47,8 @@ public class AuthenticationDelegatingHandler(IConfiguration configuration, ICred
         var output = await base.SendAsync(httpRequestMessage, cancellationToken);
         output.EnsureSuccessStatusCode();
     
-        var deviceTokenResponse = await output.Content.DeserializeAsync<DeviceTokenResponse>(cancellationToken);
-        await credentialManager.SetTokensAsync(deviceTokenResponse!);
-        return deviceTokenResponse!;
+        var tokens = await output.Content.DeserializeAsync<TokenDto>(cancellationToken);
+        await credentialManager.SetTokensAsync(tokens!);
+        return tokens!;
     }
 }

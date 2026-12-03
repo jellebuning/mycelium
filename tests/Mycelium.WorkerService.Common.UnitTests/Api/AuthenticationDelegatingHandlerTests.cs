@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using Mycelium.Contracts.Dto.Auth;
 using Mycelium.WorkerService.Common.Api;
-using Mycelium.WorkerService.Common.DTO;
 using Mycelium.WorkerService.Common.Services.Interfaces;
 using Mycelium.WorkerService.Common.UnitTests.TestSupport;
 using NSubstitute;
@@ -55,7 +55,7 @@ public class AuthenticationDelegatingHandlerTests
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         Assert.That(fakeHandler.Requests, Has.Count.EqualTo(1));
-        await credentialManager.DidNotReceive().SetTokensAsync(Arg.Any<DeviceTokenResponse>());
+        await credentialManager.DidNotReceive().SetTokensAsync(Arg.Any<TokenDto>());
     }
 
     [Test]
@@ -90,7 +90,7 @@ public class AuthenticationDelegatingHandlerTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(fakeHandler.Requests, Has.Count.EqualTo(3));
         Assert.That(fakeHandler.Requests[2].Headers.Authorization?.Parameter, Is.EqualTo("new-access-token"));
-        await credentialManager.Received(1).SetTokensAsync(Arg.Is<DeviceTokenResponse>(
+        await credentialManager.Received(1).SetTokensAsync(Arg.Is<TokenDto>(
             t => t.AccessToken == "new-access-token" && t.RefreshToken == "new-refresh-token"));
     }
 }

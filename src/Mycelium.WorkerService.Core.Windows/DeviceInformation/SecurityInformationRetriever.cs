@@ -1,5 +1,5 @@
 using System.Globalization;
-using Mycelium.Common.DTO.Device;
+using Mycelium.Contracts.Dto.Device.Security;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 using Mycelium.WorkerService.Core.Windows.DeviceInformation.Interfaces;
 using Mycelium.WorkerService.Core.Windows.Wmi;

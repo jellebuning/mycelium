@@ -1,4 +1,3 @@
-
 using Mycelium.WorkerService.Common.Module.Interfaces;
 
 namespace Mycelium.WorkerService.Extensions;

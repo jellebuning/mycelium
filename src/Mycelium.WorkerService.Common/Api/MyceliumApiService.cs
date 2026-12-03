@@ -1,7 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Mycelium.Common.DTO.Device;
-using Mycelium.Common.DTO.Device.Information;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.Contracts.Dto.Device.Disks;
+using Mycelium.Contracts.Dto.Device.Information;
+using Mycelium.Contracts.Dto.Device.Registration;
+using Mycelium.Contracts.Dto.Device.Security;
+using Mycelium.Contracts.Dto.Device.Software;
 using Mycelium.WorkerService.Common.Api.Extensions;
 
 namespace Mycelium.WorkerService.Common.Api;
@@ -41,6 +45,12 @@ public class MyceliumApiService(HttpClient client, IConfiguration configuration,
     {
         var result = await client.PutAsync($"/api/v1/devices/{configuration["Id"]}/disks", disks);
         result.EnsureSuccessStatusCode();
+    }
+
+    public async Task ReportDiskCleanupResultAsync(DiskCleanupResultDto result)
+    {
+        var response = await client.PostAsync($"/api/v1/devices/{configuration["Id"]}/disk-cleanup/result", result);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task UpdateSecurityInformationAsync(SecurityDto securityDto)

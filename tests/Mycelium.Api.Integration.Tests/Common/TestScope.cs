@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Mycelium.Api.Auth.Dto;
-using Mycelium.Api.EntityFramework.Persistence;
-using DeviceEntity = Mycelium.Api.EntityFramework.Entities.Device;
-using OrganisationEntity = Mycelium.Api.EntityFramework.Entities.Organisation;
+using Mycelium.Api.Features.Identity.Dto;
+using Mycelium.Api.Persistence.EfCore;
+using DeviceEntity = Mycelium.Api.Persistence.Entities.Device;
+using OrganisationEntity = Mycelium.Api.Persistence.Entities.Organisation;
 
 namespace Mycelium.Api.IntegrationTests.Common;
 

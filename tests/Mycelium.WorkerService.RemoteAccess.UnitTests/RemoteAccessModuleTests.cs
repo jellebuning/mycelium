@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Mycelium.Common.SignalR;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.RemoteAccess.Models;
 using Mycelium.WorkerService.RemoteAccess.Services.Interfaces;
 using Mycelium.WorkerService.RemoteAccess.UnitTests.TestSupport;

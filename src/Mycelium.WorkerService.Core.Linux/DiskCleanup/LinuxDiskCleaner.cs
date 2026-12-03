@@ -1,0 +1,82 @@
+using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.WorkerService.Common.Helpers;
+using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
+
+namespace Mycelium.WorkerService.Core.Linux.DiskCleanup;
+
+public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner processRunner) : IDiskCleaner
+{
+    private static readonly string[] TemporaryDirectories = ["/tmp", "/var/tmp"];
+    private static readonly string[] ProtectedSuffixes = [".sock", ".socket", ".pid", ".lock"];
+    private const string JournalDirectory = "/var/log/journal";
+
+    public async Task<DiskCleanupReport> Clean(DiskCleanupMessage message, CancellationToken cancellationToken)
+    {
+        var targets = new List<DiskCleanupTargetDto>();
+        var cleaner = new DirectoryCleaner(fileSystem, IsProtected);
+        var now = DateTime.UtcNow;
+
+        foreach (var root in TemporaryDirectories)
+        {
+            var result = cleaner.Clean(root, message.MinimumAge, now, cancellationToken);
+            targets.Add(new DiskCleanupTargetDto(root, result.BytesFreed, result.FilesDeleted, result.FilesSkipped, result.Errors));
+        }
+
+        if (fileSystem.FileExists("/usr/bin/apt-get"))
+        {
+            targets.Add(await RunCommand("apt clean", "/var/cache/apt/archives", "/usr/bin/apt-get", "clean", cleaner, cancellationToken));
+        }
+        else if (fileSystem.FileExists("/usr/bin/dnf"))
+        {
+            targets.Add(await RunCommand("dnf clean all", "/var/cache/dnf", "/usr/bin/dnf", "clean all", cleaner, cancellationToken));
+        }
+
+        if (fileSystem.FileExists("/usr/bin/journalctl"))
+        {
+            var seconds = (long)Math.Max(1, message.JournalRetention.TotalSeconds);
+            targets.Add(await RunCommand("journalctl vacuum", JournalDirectory, "/usr/bin/journalctl", $"--vacuum-time={seconds}s", cleaner, cancellationToken));
+        }
+
+        return new DiskCleanupReport(targets);
+    }
+
+    private static bool IsProtected(FileSystemEntry entry)
+    {
+        var name = Path.GetFileName(entry.FullPath);
+        return name.StartsWith('.')
+            || name.StartsWith("systemd-private-", StringComparison.Ordinal)
+            || ProtectedSuffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
+    }
+
+    private async Task<DiskCleanupTargetDto> RunCommand(
+        string name,
+        string measuredDirectory,
+        string fileName,
+        string arguments,
+        DirectoryCleaner cleaner,
+        CancellationToken cancellationToken)
+    {
+        var errors = new List<string>();
+        var before = cleaner.Measure(measuredDirectory, cancellationToken);
+
+        try
+        {
+            using var process = processRunner.Start(fileName, arguments);
+            process.ReadToEnd();
+            await process.WaitForExitAsync(cancellationToken);
+            if (process.ExitCode != 0)
+            {
+                errors.Add($"{name}: exited with code {process.ExitCode}");
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errors.Add($"{name}: {ex.Message}");
+        }
+
+        var after = cleaner.Measure(measuredDirectory, cancellationToken);
+        return new DiskCleanupTargetDto(name, Math.Max(0, before - after), 0, 0, errors);
+    }
+}

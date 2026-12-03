@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Mycelium.Common.SignalR;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.Common.Consumer;
 using Mycelium.WorkerService.Common.Consumer.Interfaces;
 using Mycelium.WorkerService.RemoteAccess.Services.Interfaces;
