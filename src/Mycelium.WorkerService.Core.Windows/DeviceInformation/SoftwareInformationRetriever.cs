@@ -1,5 +1,5 @@
 using Microsoft.Win32;
-using Mycelium.Contracts.DTO.Device.Software;
+using Mycelium.Contracts.Dto.Device.Software;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 using Mycelium.WorkerService.Core.Windows.Registry;
 

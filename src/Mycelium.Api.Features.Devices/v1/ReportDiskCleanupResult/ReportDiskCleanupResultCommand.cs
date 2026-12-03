@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.ReportDiskCleanupResult;

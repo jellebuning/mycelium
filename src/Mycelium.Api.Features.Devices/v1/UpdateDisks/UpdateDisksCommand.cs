@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.Disks;
+using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.UpdateDisks;

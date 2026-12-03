@@ -1,9 +1,8 @@
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.DiskCleanup;
-
-public sealed record DiskCleanupReport(List<DiskCleanupTargetDto> Targets, List<string> Errors);
 
 public interface IDiskCleaner
 {

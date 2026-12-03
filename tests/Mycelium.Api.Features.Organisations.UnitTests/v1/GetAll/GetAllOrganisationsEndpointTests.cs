@@ -2,6 +2,7 @@ using Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Mycelium.Api.Features.Organisations.v1.GetAll;
+using Mycelium.Api.Features.Organisations.v1.GetAll.Dto;
 using Mycelium.Contracts.Results;
 using NSubstitute;
 using NUnit.Framework;

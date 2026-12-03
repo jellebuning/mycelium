@@ -1,5 +1,5 @@
 
-namespace Mycelium.Contracts.DTO.Device.Information;
+namespace Mycelium.Contracts.Dto.Device.Information;
 
 /// <summary>
 /// Shared shape for GET /devices/{id} and PUT /devices/{id} — one type per direction

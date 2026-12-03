@@ -1,12 +1,13 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
-using Mycelium.Contracts.DTO.Device.Disks;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.WorkerService.Common.Api;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 using Mycelium.WorkerService.Core.UnitTests.TestSupport;
 using NSubstitute;
 using NUnit.Framework;
@@ -31,15 +32,14 @@ public class DiskCleanupModuleTests
     [Test]
     public async Task OnMessageReceived_CleansReportsResultAndRefreshesDisks()
     {
-        var target = new DiskCleanupTargetDto("/tmp", 100, 2, 1);
+        var target = new DiskCleanupTargetDto("/tmp", 100, 2, 1, ["warning"]);
         cleaner.Clean(Message, Arg.Any<CancellationToken>())
-            .Returns(new DiskCleanupReport([target], ["warning"]));
+            .Returns(new DiskCleanupReport([target]));
         var module = CreateModule(out var handler, _ => HttpStatusCode.OK);
 
         var result = await Invoke(module);
 
         Assert.That(result!.Targets, Is.EqualTo(new[] { target }));
-        Assert.That(result.Errors, Is.EqualTo(new[] { "warning" }));
         Assert.That(handler.Requests.Select(r => $"{r.Method} {r.RequestUri!.AbsolutePath}"), Is.EqualTo(new[]
         {
             "POST /api/v1/devices/1/disk-cleanup/result",
@@ -56,15 +56,15 @@ public class DiskCleanupModuleTests
 
         var result = await Invoke(module);
 
-        Assert.That(result!.Targets, Is.Empty);
-        Assert.That(result.Errors, Is.EqualTo(new[] { "boom" }));
+        Assert.That(result!.Targets.Select(t => t.Target), Is.EqualTo(new[] { "cleanup" }));
+        Assert.That(result.Targets.SelectMany(t => t.Errors), Is.EqualTo(new[] { "boom" }));
         Assert.That(handler.Requests, Has.Count.EqualTo(2));
     }
 
     [Test]
     public async Task OnMessageReceived_ReportingFails_StillRefreshesDisksAndDoesNotThrow()
     {
-        cleaner.Clean(Message, Arg.Any<CancellationToken>()).Returns(new DiskCleanupReport([], []));
+        cleaner.Clean(Message, Arg.Any<CancellationToken>()).Returns(new DiskCleanupReport([]));
         var module = CreateModule(out var handler, request =>
             request.Method == HttpMethod.Post ? HttpStatusCode.InternalServerError : HttpStatusCode.OK);
 
@@ -83,7 +83,7 @@ public class DiskCleanupModuleTests
 
         var first = Invoke(module);
         var second = await Invoke(module);
-        gate.SetResult(new DiskCleanupReport([], []));
+        gate.SetResult(new DiskCleanupReport([]));
         await first;
 
         Assert.That(second, Is.Null);

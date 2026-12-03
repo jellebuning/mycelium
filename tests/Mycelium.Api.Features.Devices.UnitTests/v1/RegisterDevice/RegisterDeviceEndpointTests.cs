@@ -2,7 +2,7 @@ using Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Mycelium.Api.Features.Devices.v1.RegisterDevice;
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.Contracts.Results;
 using NSubstitute;
 using NUnit.Framework;

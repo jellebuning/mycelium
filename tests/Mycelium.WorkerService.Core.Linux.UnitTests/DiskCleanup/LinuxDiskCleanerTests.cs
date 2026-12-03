@@ -1,6 +1,7 @@
 using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.Common.Helpers;
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 using Mycelium.WorkerService.Core.Linux.DiskCleanup;
 using NSubstitute;
 using NUnit.Framework;
@@ -95,7 +96,7 @@ public class LinuxDiskCleanerTests
 
         var report = await cleaner.Clean(Message, CancellationToken.None);
 
-        Assert.That(report.Errors, Has.Count.EqualTo(2));
+        Assert.That(report.Targets.SelectMany(t => t.Errors).ToList(), Has.Count.EqualTo(2));
         Assert.That(report.Targets.Select(t => t.Target), Does.Contain("journalctl vacuum"));
     }
 
@@ -107,6 +108,6 @@ public class LinuxDiskCleanerTests
 
         var report = await cleaner.Clean(Message, CancellationToken.None);
 
-        Assert.That(report.Errors.Single(), Does.Contain("no such file"));
+        Assert.That(report.Targets.SelectMany(t => t.Errors).Single(), Does.Contain("no such file"));
     }
 }

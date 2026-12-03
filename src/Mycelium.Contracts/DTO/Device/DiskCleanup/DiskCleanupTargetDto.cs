@@ -1,3 +1,3 @@
-namespace Mycelium.Contracts.DTO.Device.DiskCleanup;
+namespace Mycelium.Contracts.Dto.Device.DiskCleanup;
 
-public sealed record DiskCleanupTargetDto(string Target, long BytesFreed, int FilesDeleted, int FilesSkipped);
+public sealed record DiskCleanupTargetDto(string Target, long BytesFreed, int FilesDeleted, int FilesSkipped, List<string> Errors);

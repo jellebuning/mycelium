@@ -1,3 +1,5 @@
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
+
 namespace Mycelium.WorkerService.Core.DiskCleanup;
 
 public sealed class PhysicalFileSystem : IFileSystem

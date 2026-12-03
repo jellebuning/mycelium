@@ -1,5 +1,5 @@
 
-namespace Mycelium.Contracts.DTO.Device.Disks;
+namespace Mycelium.Contracts.Dto.Device.Disks;
 
 public class DiskDto
 {

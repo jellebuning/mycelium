@@ -1,4 +1,4 @@
-using Mycelium.Contracts.DTO.Device.Information;
+using Mycelium.Contracts.Dto.Device.Information;
 
 namespace Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
 

@@ -3,7 +3,7 @@ using Mycelium.Api.Features.Identity.v1.RefreshToken;
 using Mycelium.Api.Features.Identity.v1.Register;
 using Mycelium.Api.Features.Identity.v1.VerifyTotp;
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Contracts.DTO.Auth;
+using Mycelium.Contracts.Dto.Auth;
 using NUnit.Framework;
 using OtpNet;
 

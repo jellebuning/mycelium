@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.Information;
+using Mycelium.Contracts.Dto.Device.Information;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.GetById;

@@ -1,4 +1,4 @@
-namespace Mycelium.Contracts.DTO.Auth;
+namespace Mycelium.Contracts.Dto.Auth;
 
 public class TokenDto
 {

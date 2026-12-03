@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Mycelium.Api.Endpoints.Abstractions;
-using Mycelium.Contracts.DTO.Device.Software;
+using Mycelium.Contracts.Dto.Device.Software;
 
 namespace Mycelium.Api.Features.Devices.v1.UpdateSoftwareInformation;
 

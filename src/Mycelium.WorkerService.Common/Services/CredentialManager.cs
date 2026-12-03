@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
-using Mycelium.Contracts.DTO.Auth;
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Auth;
+using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.WorkerService.Common.Services.Interfaces;
 
 namespace Mycelium.WorkerService.Common.Services;

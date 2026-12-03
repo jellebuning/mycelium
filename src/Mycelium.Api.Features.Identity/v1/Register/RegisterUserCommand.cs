@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.User;
+using Mycelium.Contracts.Dto.User;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Identity.v1.Register;

@@ -1,5 +1,5 @@
-using Mycelium.Contracts.DTO.Auth;
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Auth;
+using Mycelium.Contracts.Dto.Device.Registration;
 
 namespace Mycelium.WorkerService.Common.Services.Interfaces;
 

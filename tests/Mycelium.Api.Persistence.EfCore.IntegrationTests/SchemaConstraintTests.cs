@@ -27,12 +27,13 @@ public class SchemaConstraintTests
         context.Organisations.Add(organisation);
         await context.SaveChangesAsync();
 
-        context.DiskCleanupRuns.Add(DiskCleanupRun.Record(
-            device.Id,
-            Now,
-            Now,
-            [new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 1 }],
-            []));
+        context.DiskCleanupRuns.Add(new DiskCleanupRun
+        {
+            DeviceId = device.Id,
+            StartedAt = Now,
+            CompletedAt = Now,
+            Targets = [new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 1 }]
+        });
         await context.SaveChangesAsync();
 
         deviceId = device.Id;
@@ -101,7 +102,7 @@ public class SchemaConstraintTests
     public async Task ACleanupRunForANonExistentDevice_IsRejectedByTheDatabase()
     {
         await using var context = database.CreateContext();
-        context.DiskCleanupRuns.Add(DiskCleanupRun.Record(999999, Now, Now, [], []));
+        context.DiskCleanupRuns.Add(new DiskCleanupRun { DeviceId = 999999, StartedAt = Now, CompletedAt = Now });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
     }

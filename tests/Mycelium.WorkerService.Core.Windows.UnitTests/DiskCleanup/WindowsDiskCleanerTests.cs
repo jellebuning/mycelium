@@ -1,5 +1,6 @@
 using Mycelium.Contracts.DeviceMessages;
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 using Mycelium.WorkerService.Core.Windows.DiskCleanup;
 using NSubstitute;
 using NUnit.Framework;
@@ -69,8 +70,8 @@ public class WindowsDiskCleanerTests
 
         var report = await cleaner.Clean(Message, CancellationToken.None);
 
-        Assert.That(report.Targets.Select(t => t.Target), Is.EqualTo(new[] { Path.Combine(WindowsDirectory, "Temp") }));
-        Assert.That(report.Errors, Has.Count.EqualTo(1));
+        Assert.That(report.Targets.Select(t => t.Target), Is.EqualTo(new[] { UsersDirectory, Path.Combine(WindowsDirectory, "Temp") }));
+        Assert.That(report.Targets.Single(t => t.Target == UsersDirectory).Errors, Has.Count.EqualTo(1));
     }
 
     [Test]

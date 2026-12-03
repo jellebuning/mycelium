@@ -1,4 +1,4 @@
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Device.Registration;
 
 namespace Mycelium.WorkerService.Common.Api.Interfaces;
 

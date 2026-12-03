@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.Activity;
+using Mycelium.Contracts.Dto.Device.Activity;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.PingDevice;

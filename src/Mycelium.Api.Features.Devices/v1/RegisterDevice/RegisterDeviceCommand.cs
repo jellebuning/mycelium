@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.RegisterDevice;

@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Auth;
+using Mycelium.Contracts.Dto.Auth;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Identity.v1.VerifyTotp;

@@ -1,10 +1,11 @@
 using Microsoft.Extensions.Logging;
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.WorkerService.Common.Api;
 using Mycelium.WorkerService.Common.Consumer;
 using Mycelium.WorkerService.Common.Consumer.Interfaces;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.DiskCleanup;
 
@@ -38,10 +39,10 @@ public class DiskCleanupModule(
             catch (Exception ex)
             {
                 logger.LogError(ex, "Disk cleanup failed");
-                report = new DiskCleanupReport([], [ex.Message]);
+                report = new DiskCleanupReport([new DiskCleanupTargetDto("cleanup", 0, 0, 0, [ex.Message])]);
             }
 
-            var result = new DiskCleanupResultDto(startedAt, DateTime.UtcNow, report.Targets, report.Errors);
+            var result = new DiskCleanupResultDto(startedAt, DateTime.UtcNow, report.Targets);
 
             await ReportAsync(result);
             await RefreshDisksAsync();

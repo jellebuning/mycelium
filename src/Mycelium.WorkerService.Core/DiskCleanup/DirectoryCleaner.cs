@@ -1,6 +1,6 @@
-namespace Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
-public sealed record DirectoryCleanResult(long BytesFreed, int FilesDeleted, int FilesSkipped, List<string> Errors);
+namespace Mycelium.WorkerService.Core.DiskCleanup;
 
 public sealed class DirectoryCleaner(IFileSystem fileSystem)
 {

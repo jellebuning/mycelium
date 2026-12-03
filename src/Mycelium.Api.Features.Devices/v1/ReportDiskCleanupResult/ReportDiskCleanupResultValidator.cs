@@ -1,11 +1,17 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Http;
+using Mycelium.Api.Features.Devices.Common;
 
 namespace Mycelium.Api.Features.Devices.v1.ReportDiskCleanupResult;
 
 public sealed class ReportDiskCleanupResultValidator : AbstractValidator<ReportDiskCleanupResultCommand>
 {
-    public ReportDiskCleanupResultValidator()
+    public ReportDiskCleanupResultValidator(IHttpContextAccessor httpContextAccessor)
     {
+        ClassLevelCascadeMode = CascadeMode.Stop;
+
+        RuleFor(x => x.DeviceId).MustBeTheCallingDevice(httpContextAccessor);
+
         RuleFor(x => x.Report).NotNull().WithMessage("Report is required");
 
         When(x => x.Report is not null, () =>
@@ -15,8 +21,9 @@ public sealed class ReportDiskCleanupResultValidator : AbstractValidator<ReportD
                 .WithMessage("CompletedAt must not be before StartedAt");
 
             RuleFor(x => x.Report.Targets)
-                .Must(targets => targets.All(t => t.BytesFreed >= 0 && t.FilesDeleted >= 0 && t.FilesSkipped >= 0))
-                .WithMessage("Target counts must not be negative");
+                .NotNull()
+                .Must(targets => targets.All(t => t.Errors is not null && t.BytesFreed >= 0 && t.FilesDeleted >= 0 && t.FilesSkipped >= 0))
+                .WithMessage("Targets must include errors and non-negative counts");
         });
     }
 }

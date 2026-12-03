@@ -8,4 +8,5 @@ public class DiskCleanupRunTarget
     public long BytesFreed { get; set; }
     public int FilesDeleted { get; set; }
     public int FilesSkipped { get; set; }
+    public List<string> Errors { get; set; } = [];
 }

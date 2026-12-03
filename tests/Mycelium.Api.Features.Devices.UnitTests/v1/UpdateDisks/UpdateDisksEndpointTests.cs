@@ -2,7 +2,7 @@ using Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Mycelium.Api.Features.Devices.v1.UpdateDisks;
-using Mycelium.Contracts.DTO.Device.Disks;
+using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.Contracts.Results;
 using NSubstitute;
 using NUnit.Framework;

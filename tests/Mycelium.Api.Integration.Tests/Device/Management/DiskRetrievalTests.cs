@@ -1,5 +1,5 @@
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Contracts.DTO.Device.Disks;
+using Mycelium.Contracts.Dto.Device.Disks;
 using NUnit.Framework;
 using DeviceDiskEntity = Mycelium.Api.Persistence.Entities.DeviceDisk;
 

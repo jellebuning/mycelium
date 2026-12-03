@@ -1,4 +1,5 @@
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.UnitTests.DiskCleanup;
 

@@ -14,12 +14,13 @@ public class DiskCleanupRunRepositoryTests
         await using var context = database.CreateContext();
         var repository = new DiskCleanupRunRepository(context);
 
-        await repository.AddAsync(DiskCleanupRun.Record(
-            1,
-            DateTime.UtcNow,
-            DateTime.UtcNow,
-            [new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 2048 }],
-            []));
+        await repository.AddAsync(new DiskCleanupRun
+        {
+            DeviceId = 1,
+            StartedAt = DateTime.UtcNow,
+            CompletedAt = DateTime.UtcNow,
+            Targets = [new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 2048 }]
+        });
 
         await using (var beforeSave = database.CreateContext())
         {
@@ -29,6 +30,6 @@ public class DiskCleanupRunRepositoryTests
         await new UnitOfWork(context).SaveChangesAsync();
 
         await using var afterSave = database.CreateContext();
-        Assert.That((await afterSave.DiskCleanupRuns.SingleAsync()).BytesFreed, Is.EqualTo(2048));
+        Assert.That((await afterSave.DiskCleanupRuns.Include(run => run.Targets).SingleAsync()).BytesFreed, Is.EqualTo(2048));
     }
 }

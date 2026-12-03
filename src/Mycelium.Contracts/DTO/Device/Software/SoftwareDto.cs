@@ -1,5 +1,5 @@
 
-namespace Mycelium.Contracts.DTO.Device.Software;
+namespace Mycelium.Contracts.Dto.Device.Software;
 
 public class SoftwareDto
 {

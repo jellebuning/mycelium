@@ -1,6 +1,7 @@
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.Windows.DiskCleanup;
 
@@ -8,22 +9,20 @@ public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDir
 {
     public Task<DiskCleanupReport> Clean(DiskCleanupMessage message, CancellationToken cancellationToken)
     {
-        var errors = new List<string>();
         var targets = new List<DiskCleanupTargetDto>();
         var cleaner = new DirectoryCleaner(fileSystem);
         var now = DateTime.UtcNow;
 
-        foreach (var root in GetTargets(errors))
+        foreach (var root in GetTargets(targets))
         {
             var result = cleaner.Clean(root, message.MinimumAge, now, cancellationToken);
-            targets.Add(new DiskCleanupTargetDto(root, result.BytesFreed, result.FilesDeleted, result.FilesSkipped));
-            errors.AddRange(result.Errors);
+            targets.Add(new DiskCleanupTargetDto(root, result.BytesFreed, result.FilesDeleted, result.FilesSkipped, result.Errors));
         }
 
-        return Task.FromResult(new DiskCleanupReport(targets, errors));
+        return Task.FromResult(new DiskCleanupReport(targets));
     }
 
-    private List<string> GetTargets(List<string> errors)
+    private List<string> GetTargets(List<DiskCleanupTargetDto> failed)
     {
         var targets = new List<string> { Path.Combine(windowsDirectory, "Temp") };
 
@@ -35,7 +34,7 @@ public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDir
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            errors.Add($"{usersDirectory}: {ex.Message}");
+            failed.Add(new DiskCleanupTargetDto(usersDirectory, 0, 0, 0, [ex.Message]));
         }
 
         return targets;

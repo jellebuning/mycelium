@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using NUnit.Framework;
 using DeviceEntity = Mycelium.Api.Persistence.Entities.Device;
 
@@ -103,7 +103,7 @@ public class DiskCleanupTests
         await scope.AuthenticateAsDeviceAsync();
         var device = scope.DbContext.Devices.Single();
         var started = DateTime.UtcNow;
-        var payload = new DiskCleanupResultDto(started, started.AddSeconds(5), [new DiskCleanupTargetDto("/tmp", 2048, 4, 1)], ["warning"]);
+        var payload = new DiskCleanupResultDto(started, started.AddSeconds(5), [new DiskCleanupTargetDto("/tmp", 2048, 4, 1, [])]);
 
         var result = await scope.Client.PostAsync($"/api/v1/devices/{device.Id}/disk-cleanup/result", payload);
 
@@ -120,7 +120,7 @@ public class DiskCleanupTests
         await using var scope = new TestScope();
         await scope.AuthenticateAsDeviceAsync();
         var device = scope.DbContext.Devices.Single();
-        var payload = new DiskCleanupResultDto(DateTime.UtcNow, DateTime.UtcNow, [], []);
+        var payload = new DiskCleanupResultDto(DateTime.UtcNow, DateTime.UtcNow, []);
 
         var result = await scope.Client.PostAsync($"/api/v1/devices/{device.Id + 1}/disk-cleanup/result", payload);
 
@@ -131,7 +131,7 @@ public class DiskCleanupTests
     public async Task Unauthorized_ReportDiskCleanupResult_ShouldReturnUnauthorized()
     {
         await using var scope = new TestScope();
-        var payload = new DiskCleanupResultDto(DateTime.UtcNow, DateTime.UtcNow, [], []);
+        var payload = new DiskCleanupResultDto(DateTime.UtcNow, DateTime.UtcNow, []);
 
         var result = await scope.Client.PostAsync("/api/v1/devices/1/disk-cleanup/result", payload);
 

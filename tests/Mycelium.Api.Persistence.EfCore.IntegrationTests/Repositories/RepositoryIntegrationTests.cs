@@ -151,15 +151,17 @@ public class RepositoryIntegrationTests
     {
         await using (var context = database.CreateContext())
         {
-            var run = DiskCleanupRun.Record(
-                deviceId,
-                Now,
-                Now.AddMinutes(2),
+            var run = new DiskCleanupRun
+            {
+                DeviceId = deviceId,
+                StartedAt = Now,
+                CompletedAt = Now.AddMinutes(2),
+                Targets =
                 [
-                    new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 100, FilesDeleted = 3, FilesSkipped = 1 },
+                    new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 100, FilesDeleted = 3, FilesSkipped = 1, Errors = ["first", "multi\r\nline"] },
                     new DiskCleanupRunTarget { Target = "/var/tmp", BytesFreed = 50, FilesDeleted = 2, FilesSkipped = 0 }
-                ],
-                ["first", "second"]);
+                ]
+            };
             await new DiskCleanupRunRepository(context).AddAsync(run);
             await new UnitOfWork(context).SaveChangesAsync();
         }
@@ -170,7 +172,7 @@ public class RepositoryIntegrationTests
         Assert.That(stored.BytesFreed, Is.EqualTo(150));
         Assert.That(stored.FilesDeleted, Is.EqualTo(5));
         Assert.That(stored.FilesSkipped, Is.EqualTo(1));
-        Assert.That(stored.Errors, Is.EqualTo($"first{Environment.NewLine}second"));
+        Assert.That(stored.Targets.Single(target => target.Target == "/tmp").Errors, Is.EqualTo(new[] { "first", "multi\r\nline" }));
         Assert.That(stored.Targets.Select(target => target.Target), Is.EquivalentTo(new[] { "/tmp", "/var/tmp" }));
     }
 }

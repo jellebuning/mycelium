@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 using Microsoft.Extensions.Configuration;
-using Mycelium.Contracts.DTO.Auth;
+using Mycelium.Contracts.Dto.Auth;
 using Mycelium.WorkerService.Common.Api;
 using Mycelium.WorkerService.Common.Services.Interfaces;
 using Mycelium.WorkerService.Common.UnitTests.TestSupport;

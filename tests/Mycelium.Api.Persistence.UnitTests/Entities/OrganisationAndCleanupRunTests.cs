@@ -31,41 +31,29 @@ public class OrganisationAndCleanupRunTests
     }
 
     [Test]
-    public void DiskCleanupRun_Record_SumsTheTargetsAndKeepsThem()
+    public void DiskCleanupRun_Totals_AreTheSumOfTheTargets()
     {
-        var run = DiskCleanupRun.Record(
-            7,
-            Now,
-            Now.AddMinutes(2),
+        var run = new DiskCleanupRun
+        {
+            Targets =
             [
                 new DiskCleanupRunTarget { Target = "/tmp", BytesFreed = 100, FilesDeleted = 3, FilesSkipped = 1 },
                 new DiskCleanupRunTarget { Target = "/var/tmp", BytesFreed = 50, FilesDeleted = 2, FilesSkipped = 0 }
-            ],
-            []);
+            ]
+        };
 
-        Assert.That(run.DeviceId, Is.EqualTo(7));
-        Assert.That(run.StartedAt, Is.EqualTo(Now));
-        Assert.That(run.CompletedAt, Is.EqualTo(Now.AddMinutes(2)));
         Assert.That(run.BytesFreed, Is.EqualTo(150));
         Assert.That(run.FilesDeleted, Is.EqualTo(5));
         Assert.That(run.FilesSkipped, Is.EqualTo(1));
-        Assert.That(run.Targets.Select(target => target.Target), Is.EqualTo(new[] { "/tmp", "/var/tmp" }));
     }
 
     [Test]
-    public void DiskCleanupRun_Record_WithoutErrors_HasNullErrors()
+    public void DiskCleanupRun_WithoutTargets_HasZeroTotals()
     {
-        var run = DiskCleanupRun.Record(1, Now, Now, [], []);
+        var run = new DiskCleanupRun();
 
-        Assert.That(run.Errors, Is.Null);
         Assert.That(run.BytesFreed, Is.Zero);
-    }
-
-    [Test]
-    public void DiskCleanupRun_Record_JoinsTheErrors()
-    {
-        var run = DiskCleanupRun.Record(1, Now, Now, [], ["first", "second"]);
-
-        Assert.That(run.Errors, Is.EqualTo($"first{Environment.NewLine}second"));
+        Assert.That(run.FilesDeleted, Is.Zero);
+        Assert.That(run.FilesSkipped, Is.Zero);
     }
 }

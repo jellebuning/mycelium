@@ -1,5 +1,5 @@
 using Mediator;
-using Mycelium.Contracts.DTO.Device.Security;
+using Mycelium.Contracts.Dto.Device.Security;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Features.Devices.v1.GetSecurityInformation;

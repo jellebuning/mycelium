@@ -36,9 +36,3 @@ public sealed class User
         RefreshTokenExpiryTime = utcNow.AddMonths(1);
     }
 }
-
-public enum UserType
-{
-    User,
-    Device
-}

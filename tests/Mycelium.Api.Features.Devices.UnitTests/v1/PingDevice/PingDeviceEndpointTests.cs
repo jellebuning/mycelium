@@ -2,7 +2,7 @@ using Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Mycelium.Api.Features.Devices.v1.PingDevice;
-using Mycelium.Contracts.DTO.Device.Activity;
+using Mycelium.Contracts.Dto.Device.Activity;
 using Mycelium.Contracts.Results;
 using NSubstitute;
 using NUnit.Framework;

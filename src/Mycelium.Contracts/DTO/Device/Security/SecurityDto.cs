@@ -1,5 +1,4 @@
-
-namespace Mycelium.Contracts.DTO.Device.Security;
+namespace Mycelium.Contracts.Dto.Device.Security;
 
 public class SecurityDto
 {
@@ -14,17 +13,4 @@ public class SecurityDto
     public bool IsVirtualMachine { get; set; }
     
     public FirewallSettingsDto FirewallSettingsDto { get; set; } = null!;
-}
-
-public class LastSecurityScanDto
-{
-    public DateTime? LastScan { get; set; }
-    public TimeSpan? Duration { get; set; }
-}
-
-public class FirewallSettingsDto
-{
-    public bool DomainFirewallEnabled { get; set; }
-    public bool PrivateFirewallEnabled { get; set; }
-    public bool PublicFirewallEnabled { get; set; }
 }

@@ -26,6 +26,12 @@ public sealed class ValidationBehavior<TMessage, TResponse>(IEnumerable<IValidat
             return await next(message, cancellationToken);
         }
 
+        var error = failures.Select(failure => failure.CustomState).OfType<Error>().FirstOrDefault();
+        if (error is not null)
+        {
+            return FailedResult<TResponse>.From(error);
+        }
+
         var fieldErrors = failures
             .GroupBy(failure => failure.PropertyName, failure => failure.ErrorMessage)
             .ToDictionary(group => group.Key, group => group.ToArray());

@@ -1,9 +1,9 @@
 using Mycelium.Api.Persistence.Entities;
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
-using Mycelium.Contracts.DTO.Device.Disks;
-using Mycelium.Contracts.DTO.Device.Information;
-using Mycelium.Contracts.DTO.Device.Security;
-using Mycelium.Contracts.DTO.Device.Software;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.Contracts.Dto.Device.Disks;
+using Mycelium.Contracts.Dto.Device.Information;
+using Mycelium.Contracts.Dto.Device.Security;
+using Mycelium.Contracts.Dto.Device.Software;
 using DeviceEntity = Mycelium.Api.Persistence.Entities.Device;
 
 namespace Mycelium.Api.Features.Devices.v1;
@@ -65,6 +65,5 @@ internal static class DeviceMapper
         run.BytesFreed,
         run.FilesDeleted,
         run.FilesSkipped,
-        run.Targets.Select(target => new DiskCleanupTargetDto(target.Target, target.BytesFreed, target.FilesDeleted, target.FilesSkipped)).ToList(),
-        run.Errors is null ? [] : run.Errors.Split(Environment.NewLine).ToList());
+        run.Targets.Select(target => new DiskCleanupTargetDto(target.Target, target.BytesFreed, target.FilesDeleted, target.FilesSkipped, target.Errors)).ToList());
 }

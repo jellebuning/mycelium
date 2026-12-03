@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201174101_DeviceSoftwareRequiresDevice";
+    public override string LastMigrationId => "20261202153905_DiskCleanupRunErrorsOnTargets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -220,22 +220,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long>("BytesFreed")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CompletedAt")
                     .HasColumnType("datetime2");
 
                 b.Property<int>("DeviceId")
-                    .HasColumnType("int");
-
-                b.Property<string>("Errors")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("FilesDeleted")
-                    .HasColumnType("int");
-
-                b.Property<int>("FilesSkipped")
                     .HasColumnType("int");
 
                 b.Property<DateTime>("StartedAt")
@@ -261,6 +249,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("DiskCleanupRunId")
                     .HasColumnType("int");
+
+                b.PrimitiveCollection<string>("Errors")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<int>("FilesDeleted")
                     .HasColumnType("int");

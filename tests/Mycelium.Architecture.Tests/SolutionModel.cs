@@ -2,8 +2,6 @@ using System.Xml.Linq;
 
 namespace Mycelium.Architecture.Tests;
 
-internal sealed record SourceProject(string Name, IReadOnlyList<string> ProjectReferences, IReadOnlyList<string> PackageReferences);
-
 internal static class SolutionModel
 {
     private static readonly Lazy<IReadOnlyList<SourceProject>> SourceProjects = new(Load);

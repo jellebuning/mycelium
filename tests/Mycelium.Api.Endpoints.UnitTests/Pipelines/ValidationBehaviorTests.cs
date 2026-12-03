@@ -79,6 +79,23 @@ public class ValidationBehaviorTests
         Assert.That(response.Error!.FieldErrors!["Other"], Is.EqualTo(new[] { "error three" }));
     }
 
+    [Test]
+    public async Task Handle_WithAFailureCarryingAnError_ReturnsThatErrorWithoutCallingNext()
+    {
+        var error = Error.Forbidden("Device.AccessDenied", "No access to other devices");
+        var behavior = new ValidationBehavior<TestMessage, Result<int>>([CreateValidator(new ValidationFailure("Name", "No access") { CustomState = error })]);
+        var nextCalled = false;
+
+        var response = await behavior.Handle(new TestMessage(""), (_, _) =>
+        {
+            nextCalled = true;
+            return ValueTask.FromResult<Result<int>>(1);
+        }, CancellationToken.None);
+
+        Assert.That(nextCalled, Is.False);
+        Assert.That(response.Error, Is.EqualTo(error));
+    }
+
     private static IValidator<TestMessage> CreateValidator(params ValidationFailure[] failures)
     {
         var validator = Substitute.For<IValidator<TestMessage>>();

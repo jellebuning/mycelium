@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Mycelium.Api.Features.Identity.Dto;
 using Mycelium.Api.Persistence.EfCore;
-using Mycelium.Contracts.DTO.Device.Registration;
+using Mycelium.Contracts.Dto.Device.Registration;
 using DeviceEntity = Mycelium.Api.Persistence.Entities.Device;
 using OrganisationEntity = Mycelium.Api.Persistence.Entities.Organisation;
 

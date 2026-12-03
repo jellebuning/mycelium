@@ -1,5 +1,5 @@
 using Mycelium.Api.IntegrationTests.Common;
-using Mycelium.Contracts.DTO.Device.Security;
+using Mycelium.Contracts.Dto.Device.Security;
 using NUnit.Framework;
 
 namespace Mycelium.Api.IntegrationTests.Device.Updates;

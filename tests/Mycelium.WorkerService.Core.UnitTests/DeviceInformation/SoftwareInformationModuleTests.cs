@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Mycelium.Contracts.DTO.Device.Software;
+using Mycelium.Contracts.Dto.Device.Software;
 using Mycelium.WorkerService.Common.Module.Interfaces;
 using Mycelium.WorkerService.Core.DeviceInformation;
 using Mycelium.WorkerService.Core.DeviceInformation.Interfaces;

@@ -1,5 +1,5 @@
 
-namespace Mycelium.Contracts.DTO.Device.Registration;
+namespace Mycelium.Contracts.Dto.Device.Registration;
 
 public class DeviceTokenResponse
 {

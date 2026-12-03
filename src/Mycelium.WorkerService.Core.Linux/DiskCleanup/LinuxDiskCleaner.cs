@@ -1,7 +1,8 @@
-using Mycelium.Contracts.DTO.Device.DiskCleanup;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.WorkerService.Common.Helpers;
 using Mycelium.WorkerService.Core.DiskCleanup;
+using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.Linux.DiskCleanup;
 
@@ -12,7 +13,6 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
 
     public async Task<DiskCleanupReport> Clean(DiskCleanupMessage message, CancellationToken cancellationToken)
     {
-        var errors = new List<string>();
         var targets = new List<DiskCleanupTargetDto>();
         var cleaner = new DirectoryCleaner(fileSystem);
         var now = DateTime.UtcNow;
@@ -20,26 +20,25 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
         foreach (var root in TemporaryDirectories)
         {
             var result = cleaner.Clean(root, message.MinimumAge, now, cancellationToken);
-            targets.Add(new DiskCleanupTargetDto(root, result.BytesFreed, result.FilesDeleted, result.FilesSkipped));
-            errors.AddRange(result.Errors);
+            targets.Add(new DiskCleanupTargetDto(root, result.BytesFreed, result.FilesDeleted, result.FilesSkipped, result.Errors));
         }
 
         if (fileSystem.FileExists("/usr/bin/apt-get"))
         {
-            targets.Add(await RunCommand("apt clean", "/var/cache/apt/archives", "/usr/bin/apt-get", "clean", cleaner, errors, cancellationToken));
+            targets.Add(await RunCommand("apt clean", "/var/cache/apt/archives", "/usr/bin/apt-get", "clean", cleaner, cancellationToken));
         }
         else if (fileSystem.FileExists("/usr/bin/dnf"))
         {
-            targets.Add(await RunCommand("dnf clean all", "/var/cache/dnf", "/usr/bin/dnf", "clean all", cleaner, errors, cancellationToken));
+            targets.Add(await RunCommand("dnf clean all", "/var/cache/dnf", "/usr/bin/dnf", "clean all", cleaner, cancellationToken));
         }
 
         if (fileSystem.FileExists("/usr/bin/journalctl"))
         {
             var seconds = (long)Math.Max(1, message.JournalRetention.TotalSeconds);
-            targets.Add(await RunCommand("journalctl vacuum", JournalDirectory, "/usr/bin/journalctl", $"--vacuum-time={seconds}s", cleaner, errors, cancellationToken));
+            targets.Add(await RunCommand("journalctl vacuum", JournalDirectory, "/usr/bin/journalctl", $"--vacuum-time={seconds}s", cleaner, cancellationToken));
         }
 
-        return new DiskCleanupReport(targets, errors);
+        return new DiskCleanupReport(targets);
     }
 
     private async Task<DiskCleanupTargetDto> RunCommand(
@@ -48,9 +47,9 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
         string fileName,
         string arguments,
         DirectoryCleaner cleaner,
-        List<string> errors,
         CancellationToken cancellationToken)
     {
+        var errors = new List<string>();
         var before = cleaner.Measure(measuredDirectory, cancellationToken);
 
         try
@@ -69,6 +68,6 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
         }
 
         var after = cleaner.Measure(measuredDirectory, cancellationToken);
-        return new DiskCleanupTargetDto(name, Math.Max(0, before - after), 0, 0);
+        return new DiskCleanupTargetDto(name, Math.Max(0, before - after), 0, 0, errors);
     }
 }
