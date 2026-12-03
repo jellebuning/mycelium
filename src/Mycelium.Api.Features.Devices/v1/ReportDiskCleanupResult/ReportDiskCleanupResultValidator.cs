@@ -21,9 +21,10 @@ public sealed class ReportDiskCleanupResultValidator : AbstractValidator<ReportD
                 .WithMessage("CompletedAt must not be before StartedAt");
 
             RuleFor(x => x.Report.Targets)
+                .Cascade(CascadeMode.Stop)
                 .NotNull()
-                .Must(targets => targets.All(t => t.Errors is not null && t.BytesFreed >= 0 && t.FilesDeleted >= 0 && t.FilesSkipped >= 0))
-                .WithMessage("Targets must include errors and non-negative counts");
+                .Must(targets => targets.All(t => t is not null && !string.IsNullOrWhiteSpace(t.Target) && t.Errors is not null && t.BytesFreed >= 0 && t.FilesDeleted >= 0 && t.FilesSkipped >= 0))
+                .WithMessage("Targets must have a name, include errors and have non-negative counts");
         });
     }
 }

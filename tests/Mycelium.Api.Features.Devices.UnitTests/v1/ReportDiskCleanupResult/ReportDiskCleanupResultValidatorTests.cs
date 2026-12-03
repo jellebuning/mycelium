@@ -26,6 +26,30 @@ public class ReportDiskCleanupResultValidatorTests
     }
 
     [Test]
+    public void Validate_NullTargets_IsInvalidWithoutThrowing()
+    {
+        var command = new ReportDiskCleanupResultCommand(1, new DiskCleanupResultDto(Started, Started, null!));
+
+        Assert.That(validator.Validate(command).IsValid, Is.False);
+    }
+
+    [Test]
+    public void Validate_NullTargetElement_IsInvalidWithoutThrowing()
+    {
+        var command = new ReportDiskCleanupResultCommand(1, new DiskCleanupResultDto(Started, Started, [null!]));
+
+        Assert.That(validator.Validate(command).IsValid, Is.False);
+    }
+
+    [Test]
+    public void Validate_TargetWithoutAName_IsInvalid()
+    {
+        var command = new ReportDiskCleanupResultCommand(1, new DiskCleanupResultDto(Started, Started, [new DiskCleanupTargetDto(" ", 0, 0, 0, [])]));
+
+        Assert.That(validator.Validate(command).IsValid, Is.False);
+    }
+
+    [Test]
     public void Validate_NegativeTargetCounts_IsInvalid()
     {
         var command = new ReportDiskCleanupResultCommand(1, new DiskCleanupResultDto(Started, Started, [new DiskCleanupTargetDto("/tmp", -1, 0, 0, [])]));

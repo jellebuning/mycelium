@@ -31,6 +31,31 @@ public class LinuxDiskCleanerTests
     }
 
     [Test]
+    public async Task Clean_KeepsSocketsLockFilesHiddenEntriesAndSystemdPrivateDirectories()
+    {
+        var old = DateTime.UtcNow.AddDays(-5);
+        fileSystem.DirectoryExists("/tmp").Returns(true);
+        fileSystem.GetEntries("/tmp").Returns(
+        [
+            new FileSystemEntry("/tmp/.s.PGSQL.5432", false, false, 0, old),
+            new FileSystemEntry("/tmp/.X11-unix", true, false, 0, old),
+            new FileSystemEntry("/tmp/app.sock", false, false, 0, old),
+            new FileSystemEntry("/tmp/app.pid", false, false, 5, old),
+            new FileSystemEntry("/tmp/db.lock", false, false, 0, old),
+            new FileSystemEntry("/tmp/systemd-private-abc", true, false, 0, old),
+            new FileSystemEntry("/tmp/old.dat", false, false, 400, old)
+        ]);
+
+        var report = await cleaner.Clean(Message, CancellationToken.None);
+
+        fileSystem.Received(1).DeleteFile("/tmp/old.dat");
+        fileSystem.Received(1).DeleteFile(Arg.Any<string>());
+        fileSystem.DidNotReceive().DeleteEmptyDirectory(Arg.Any<string>());
+        fileSystem.DidNotReceive().GetEntries("/tmp/systemd-private-abc");
+        Assert.That(report.Targets[0].FilesSkipped, Is.EqualTo(6));
+    }
+
+    [Test]
     public async Task Clean_AlwaysCleansTmpAndVarTmp()
     {
         fileSystem.DirectoryExists("/tmp").Returns(true);

@@ -127,6 +127,35 @@ public class DirectoryCleanerTests
     }
 
     [Test]
+    public void Clean_DirectoryThatBecomesALinkAfterItWasListed_IsNotEntered()
+    {
+        fileSystem.AddDirectory("/tmp/swapped", Old);
+        fileSystem.AddFile("/tmp/swapped/old.log", 100, Old);
+        fileSystem.LinksOnRecheck.Add("/tmp/swapped");
+
+        var result = cleaner.Clean("/tmp", MinimumAge, Now, CancellationToken.None);
+
+        Assert.That(fileSystem.Exists("/tmp/swapped/old.log"), Is.True);
+        Assert.That(fileSystem.EnumeratedDirectories, Does.Not.Contain("/tmp/swapped"));
+        Assert.That(result.FilesSkipped, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Clean_ProtectedEntries_AreKeptAndCountedAsSkipped()
+    {
+        var protectedCleaner = new DirectoryCleaner(fileSystem, entry => entry.FullPath.EndsWith(".keep"));
+        fileSystem.AddFile("/tmp/a.keep", 10, Old);
+        fileSystem.AddFile("/tmp/b.log", 20, Old);
+
+        var result = protectedCleaner.Clean("/tmp", MinimumAge, Now, CancellationToken.None);
+
+        Assert.That(fileSystem.Exists("/tmp/a.keep"), Is.True);
+        Assert.That(fileSystem.Exists("/tmp/b.log"), Is.False);
+        Assert.That(result.FilesSkipped, Is.EqualTo(1));
+        Assert.That(result.FilesDeleted, Is.EqualTo(1));
+    }
+
+    [Test]
     public void Clean_TargetThatIsALink_IsNotCleanedAndReportsAnError()
     {
         fileSystem.AddDirectory("/linked", Old, isLink: true);

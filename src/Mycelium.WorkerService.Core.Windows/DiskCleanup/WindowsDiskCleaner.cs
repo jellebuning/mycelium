@@ -30,6 +30,7 @@ public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDir
         {
             targets.AddRange(fileSystem.GetEntries(usersDirectory)
                 .Where(entry => entry.IsDirectory && !entry.IsLink)
+                .Where(entry => !HasLinkedAncestor(entry.FullPath))
                 .Select(entry => Path.Combine(entry.FullPath, "AppData", "Local", "Temp")));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -39,4 +40,13 @@ public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDir
 
         return targets;
     }
+
+    private bool HasLinkedAncestor(string profileDirectory)
+    {
+        var appData = Path.Combine(profileDirectory, "AppData");
+        var local = Path.Combine(appData, "Local");
+        return IsExistingLink(appData) || IsExistingLink(local);
+    }
+
+    private bool IsExistingLink(string path) => fileSystem.DirectoryExists(path) && fileSystem.IsLink(path);
 }

@@ -45,6 +45,25 @@ public class WindowsDiskCleanerTests
     }
 
     [Test]
+    public async Task Clean_SkipsProfilesWhoseAppDataIsALink()
+    {
+        fileSystem.GetEntries(UsersDirectory).Returns(
+        [
+            new FileSystemEntry(Path.Combine(UsersDirectory, "mallory"), true, false, 0, DateTime.UtcNow),
+            new FileSystemEntry(Path.Combine(UsersDirectory, "alice"), true, false, 0, DateTime.UtcNow)
+        ]);
+        fileSystem.IsLink(Path.Combine(UsersDirectory, "mallory", "AppData")).Returns(true);
+
+        var report = await cleaner.Clean(Message, CancellationToken.None);
+
+        Assert.That(report.Targets.Select(t => t.Target), Is.EqualTo(new[]
+        {
+            Path.Combine(WindowsDirectory, "Temp"),
+            Path.Combine(UsersDirectory, "alice", "AppData", "Local", "Temp")
+        }));
+    }
+
+    [Test]
     public async Task Clean_SkipsLinkedProfileFoldersAndFiles()
     {
         fileSystem.GetEntries(UsersDirectory).Returns(

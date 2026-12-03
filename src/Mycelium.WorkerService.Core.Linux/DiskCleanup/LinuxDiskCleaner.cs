@@ -9,12 +9,13 @@ namespace Mycelium.WorkerService.Core.Linux.DiskCleanup;
 public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner processRunner) : IDiskCleaner
 {
     private static readonly string[] TemporaryDirectories = ["/tmp", "/var/tmp"];
+    private static readonly string[] ProtectedSuffixes = [".sock", ".socket", ".pid", ".lock"];
     private const string JournalDirectory = "/var/log/journal";
 
     public async Task<DiskCleanupReport> Clean(DiskCleanupMessage message, CancellationToken cancellationToken)
     {
         var targets = new List<DiskCleanupTargetDto>();
-        var cleaner = new DirectoryCleaner(fileSystem);
+        var cleaner = new DirectoryCleaner(fileSystem, IsProtected);
         var now = DateTime.UtcNow;
 
         foreach (var root in TemporaryDirectories)
@@ -39,6 +40,14 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
         }
 
         return new DiskCleanupReport(targets);
+    }
+
+    private static bool IsProtected(FileSystemEntry entry)
+    {
+        var name = Path.GetFileName(entry.FullPath);
+        return name.StartsWith('.')
+            || name.StartsWith("systemd-private-", StringComparison.Ordinal)
+            || ProtectedSuffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
     }
 
     private async Task<DiskCleanupTargetDto> RunCommand(

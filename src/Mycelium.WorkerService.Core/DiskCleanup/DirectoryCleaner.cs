@@ -2,7 +2,7 @@ using Mycelium.WorkerService.Core.DiskCleanup.Models;
 
 namespace Mycelium.WorkerService.Core.DiskCleanup;
 
-public sealed class DirectoryCleaner(IFileSystem fileSystem)
+public sealed class DirectoryCleaner(IFileSystem fileSystem, Func<FileSystemEntry, bool>? isProtected = null)
 {
     public DirectoryCleanResult Clean(string root, TimeSpan minimumAge, DateTime nowUtc, CancellationToken cancellationToken)
     {
@@ -89,8 +89,22 @@ public sealed class DirectoryCleaner(IFileSystem fileSystem)
                 continue;
             }
 
+            if (isProtected?.Invoke(entry) == true)
+            {
+                result.FilesSkipped++;
+                isEmpty = false;
+                continue;
+            }
+
             if (entry.IsDirectory)
             {
+                if (fileSystem.IsLink(entry.FullPath))
+                {
+                    result.FilesSkipped++;
+                    isEmpty = false;
+                    continue;
+                }
+
                 var emptied = CleanDirectory(entry.FullPath, cutoffUtc, entry.LastWriteTimeUtc, false, result, cancellationToken);
                 if (!emptied)
                 {

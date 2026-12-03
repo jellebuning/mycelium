@@ -11,7 +11,7 @@ public sealed class PhysicalFileSystem : IFileSystem
     public bool IsLink(string path)
     {
         var info = new DirectoryInfo(path);
-        return IsLink(info);
+        return info.Exists && IsLink(info);
     }
 
     public IReadOnlyList<FileSystemEntry> GetEntries(string directory)
@@ -19,9 +19,15 @@ public sealed class PhysicalFileSystem : IFileSystem
         var entries = new List<FileSystemEntry>();
         foreach (var info in new DirectoryInfo(directory).EnumerateFileSystemInfos())
         {
-            var isDirectory = info is DirectoryInfo;
-            var length = info is FileInfo file ? file.Length : 0;
-            entries.Add(new FileSystemEntry(info.FullName, isDirectory, IsLink(info), length, info.LastWriteTimeUtc));
+            try
+            {
+                var isLink = IsLink(info);
+                var length = info is FileInfo file && !isLink ? file.Length : 0;
+                entries.Add(new FileSystemEntry(info.FullName, info is DirectoryInfo, isLink, length, info.LastWriteTimeUtc));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
         }
 
         return entries;

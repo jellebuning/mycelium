@@ -10,6 +10,7 @@ internal sealed class FakeFileSystem : IFileSystem
     public HashSet<string> LockedFiles { get; } = [];
     public HashSet<string> DeniedDirectories { get; } = [];
     public List<string> EnumeratedDirectories { get; } = [];
+    public HashSet<string> LinksOnRecheck { get; } = [];
 
     public void AddDirectory(string path, DateTime lastWriteUtc, bool isLink = false) =>
         entries[path] = new FileSystemEntry(path, true, isLink, 0, lastWriteUtc);
@@ -23,7 +24,7 @@ internal sealed class FakeFileSystem : IFileSystem
 
     public bool FileExists(string path) => entries.TryGetValue(path, out var entry) && !entry.IsDirectory;
 
-    public bool IsLink(string path) => entries.TryGetValue(path, out var entry) && entry.IsLink;
+    public bool IsLink(string path) => LinksOnRecheck.Contains(path) || entries.TryGetValue(path, out var entry) && entry.IsLink;
 
     public IReadOnlyList<FileSystemEntry> GetEntries(string directory)
     {
