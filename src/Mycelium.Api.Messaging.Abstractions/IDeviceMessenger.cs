@@ -4,8 +4,6 @@ namespace Mycelium.Api.Messaging.Abstractions;
 
 public interface IDeviceMessenger
 {
-    Task<bool> SendSecurityScanRequestAsync(int deviceId, CancellationToken cancellationToken = default);
-    Task<bool> SendRestartRequestAsync(int deviceId, CancellationToken cancellationToken = default);
-    Task<bool> SendDiskCleanupRequestAsync(int deviceId, DiskCleanupMessage message, CancellationToken cancellationToken = default);
-    Task<bool> SendRemoteAccessRequestAsync(int deviceId, CancellationToken cancellationToken = default);
+    /// <summary>Tells the device to run a job for an existing run. Returns false when the device is not connected.</summary>
+    Task<bool> SendRunJobAsync(int deviceId, RunJobMessage message, CancellationToken cancellationToken = default);
 }

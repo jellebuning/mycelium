@@ -1,3 +1,4 @@
+using Mycelium.Api.Background;
 using Mycelium.Api.Endpoints.Pipelines;
 
 namespace Mycelium.Api;
@@ -17,6 +18,12 @@ public static class DependencyInjection
             ];
         });
 
+        return services;
+    }
+
+    public static IServiceCollection AddBackgroundServices(this IServiceCollection services)
+    {
+        services.AddHostedService<InterruptedRunSweepService>();
         return services;
     }
 }

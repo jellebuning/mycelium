@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Cronos" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Mediator.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mycelium.Api.Authentication.Abstractions\Mycelium.Api.Authentication.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Endpoints.Abstractions\Mycelium.Api.Endpoints.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Messaging.Abstractions\Mycelium.Api.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Persistence.Abstractions\Mycelium.Api.Persistence.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Persistence\Mycelium.Api.Persistence.csproj" />
+    <ProjectReference Include="..\Mycelium.Contracts\Mycelium.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Mycelium.Api.Features.Jobs.UnitTests" />
+  </ItemGroup>
+
+</Project>

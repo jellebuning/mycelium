@@ -9,6 +9,7 @@ public class FeatureTypeRules
     private static readonly Assembly[] FeatureAssemblies =
     [
         Assembly.Load("Mycelium.Api.Features.Devices"),
+        Assembly.Load("Mycelium.Api.Features.Jobs"),
         Assembly.Load("Mycelium.Api.Features.Identity"),
         Assembly.Load("Mycelium.Api.Features.Organisations")
     ];

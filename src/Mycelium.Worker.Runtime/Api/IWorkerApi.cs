@@ -1,0 +1,14 @@
+using Mycelium.Contracts.Dto.Device.Jobs;
+
+namespace Mycelium.Worker.Runtime.Api;
+
+/// <summary>What the runtime needs from the API. Implemented by Connectivity.</summary>
+public interface IWorkerApi
+{
+    Task<IReadOnlyList<JobDefinitionDto>> GetDefinitionsAsync(CancellationToken cancellationToken);
+
+    Task ReportModuleStatusAsync(ModuleStatusDto status, CancellationToken cancellationToken);
+
+    /// <summary>Reports a run that ended without the job sending its own typed result (failed, timed out).</summary>
+    Task ReportRunFailureAsync(string key, JobRunEnvelopeDto envelope, CancellationToken cancellationToken);
+}

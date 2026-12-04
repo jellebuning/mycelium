@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202153905_DiskCleanupRunErrorsOnTargets";
+    public override string LastMigrationId => "20261203181052_AddSimpleJobRuns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -138,6 +138,40 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("DeviceInformation");
             });
 
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.DeviceJobOverride", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Cron")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<bool?>("Enabled")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int?>("TimeoutSeconds")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId", "Key")
+                    .IsUnique();
+
+                b.ToTable("DeviceJobOverrides");
+            });
+
         modelBuilder.Entity("Mycelium.Api.Persistence.Entities.DeviceSecurity", b =>
             {
                 var id = b.Property<int>("Id")
@@ -220,14 +254,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<DateTime>("CompletedAt")
+                b.Property<DateTime?>("CompletedAt")
                     .HasColumnType("datetime2");
 
                 b.Property<int>("DeviceId")
                     .HasColumnType("int");
 
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
                 b.Property<DateTime>("StartedAt")
                     .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
 
                 b.HasKey("Id");
 
@@ -271,6 +312,83 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("DiskCleanupRunTargets");
             });
 
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.JobDefinition", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Cron")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<int>("OrganisationId")
+                    .HasColumnType("int");
+
+                b.Property<int>("TimeoutSeconds")
+                    .HasColumnType("int");
+
+                b.Property<int>("Triggers")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganisationId", "Key")
+                    .IsUnique();
+
+                b.ToTable("JobDefinitions");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.ModuleStatus", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime?>("LastErrorAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("LastSuccessAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("Supported")
+                    .HasColumnType("bit");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId", "Key")
+                    .IsUnique();
+
+                b.ToTable("ModuleStatuses");
+            });
+
         modelBuilder.Entity("Mycelium.Api.Persistence.Entities.Organisation", b =>
             {
                 var id = b.Property<int>("Id")
@@ -285,6 +403,134 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Organisations");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.RemoteAccessRun", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ConnectionId")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId");
+
+                b.ToTable("RemoteAccessRuns");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.RestartRun", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId");
+
+                b.ToTable("RestartRuns");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.SecurityScanRun", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId");
+
+                b.ToTable("SecurityScanRuns");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.TimeSyncRun", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("DeviceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId");
+
+                b.ToTable("TimeSyncRuns");
             });
 
         modelBuilder.Entity("Mycelium.Api.Persistence.Entities.User", b =>
@@ -365,6 +611,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.DeviceJobOverride", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
         modelBuilder.Entity("Mycelium.Api.Persistence.Entities.DeviceSoftware", b =>
             {
                 b.HasOne("Mycelium.Api.Persistence.Entities.Device", null)
@@ -392,6 +649,61 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("DiskCleanupRunId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.ModuleStatus", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.RemoteAccessRun", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.RestartRun", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.SecurityScanRun", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
+        modelBuilder.Entity("Mycelium.Api.Persistence.Entities.TimeSyncRun", b =>
+            {
+                b.HasOne("Mycelium.Api.Persistence.Entities.Device", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
             });
 
         modelBuilder.Entity("Mycelium.Api.Persistence.Entities.User", b =>

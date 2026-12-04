@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mycelium.Worker.Abstractions\Mycelium.Worker.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Software.Abstractions\Mycelium.Worker.Modules.Software.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

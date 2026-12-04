@@ -11,28 +11,7 @@ public class SignalRDeviceMessenger(
     IDeviceConnectionTracker connectionTracker)
     : IDeviceMessenger
 {
-    public Task<bool> SendSecurityScanRequestAsync(int deviceId, CancellationToken cancellationToken = default) =>
-        SendAsync(deviceId, client => client.SecurityScanMessage(new SecurityScanMessage()));
-
-    public Task<bool> SendRestartRequestAsync(int deviceId, CancellationToken cancellationToken = default) =>
-        SendAsync(deviceId, client => client.RestartDeviceMessage(new RestartDeviceMessage()));
-
-    public Task<bool> SendDiskCleanupRequestAsync(int deviceId, DiskCleanupMessage message, CancellationToken cancellationToken = default) =>
-        SendAsync(deviceId, client => client.DiskCleanupMessage(message));
-
-    public async Task<bool> SendRemoteAccessRequestAsync(int deviceId, CancellationToken cancellationToken = default)
-    {
-        var connectionId = connectionTracker.GetConnections(deviceId).FirstOrDefault();
-        if (connectionId is null)
-        {
-            return false;
-        }
-
-        await hubContext.Clients.Client(connectionId).RemoteAccessMessage(new RemoteAccessMessage());
-        return true;
-    }
-
-    private async Task<bool> SendAsync(int deviceId, Func<IDeviceMessageHub, Task> send)
+    public async Task<bool> SendRunJobAsync(int deviceId, RunJobMessage message, CancellationToken cancellationToken = default)
     {
         var connectionIds = connectionTracker.GetConnections(deviceId);
         if (connectionIds.Count == 0)
@@ -40,7 +19,7 @@ public class SignalRDeviceMessenger(
             return false;
         }
 
-        await send(hubContext.Clients.Clients(connectionIds));
+        await hubContext.Clients.Clients(connectionIds).RunJobMessage(message);
         return true;
     }
 }

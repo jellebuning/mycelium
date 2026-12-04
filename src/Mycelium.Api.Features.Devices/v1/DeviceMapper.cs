@@ -62,6 +62,8 @@ internal static class DeviceMapper
         run.DeviceId,
         run.StartedAt,
         run.CompletedAt,
+        run.Status.ToDto(),
+        run.Error,
         run.BytesFreed,
         run.FilesDeleted,
         run.FilesSkipped,

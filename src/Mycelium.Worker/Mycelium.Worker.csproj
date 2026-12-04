@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Mycelium.Worker</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.EventLog" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mycelium.Worker.Abstractions\Mycelium.Worker.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Runtime\Mycelium.Worker.Runtime.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Connectivity\Mycelium.Worker.Connectivity.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Platform.Windows\Mycelium.Worker.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.DeviceInfo\Mycelium.Worker.Modules.DeviceInfo.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.DeviceInfo.Windows\Mycelium.Worker.Modules.DeviceInfo.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk\Mycelium.Worker.Modules.Disk.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk.Linux\Mycelium.Worker.Modules.Disk.Linux.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk.Windows\Mycelium.Worker.Modules.Disk.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup\Mycelium.Worker.Modules.DiskCleanup.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup.Linux\Mycelium.Worker.Modules.DiskCleanup.Linux.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup.Windows\Mycelium.Worker.Modules.DiskCleanup.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.RemoteAccess\Mycelium.Worker.Modules.RemoteAccess.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.RemoteAccess.AnyDesk\Mycelium.Worker.Modules.RemoteAccess.AnyDesk.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart\Mycelium.Worker.Modules.Restart.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart.Linux\Mycelium.Worker.Modules.Restart.Linux.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart.Windows\Mycelium.Worker.Modules.Restart.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityInfo\Mycelium.Worker.Modules.SecurityInfo.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityInfo.Windows\Mycelium.Worker.Modules.SecurityInfo.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityScan\Mycelium.Worker.Modules.SecurityScan.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityScan.Windows\Mycelium.Worker.Modules.SecurityScan.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Software\Mycelium.Worker.Modules.Software.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Software.Windows\Mycelium.Worker.Modules.Software.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.TimeSync\Mycelium.Worker.Modules.TimeSync.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.TimeSync.Windows\Mycelium.Worker.Modules.TimeSync.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

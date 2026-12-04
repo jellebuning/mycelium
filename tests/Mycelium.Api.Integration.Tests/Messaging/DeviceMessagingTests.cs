@@ -16,12 +16,12 @@ public class DeviceMessagingTests
         await using var scope = new TestScope();
         await scope.AuthenticateAsDeviceAsync();
         var deviceId = scope.DbContext.Devices.Single().Id;
-        var received = new TaskCompletionSource<RestartDeviceMessage>();
+        var received = new TaskCompletionSource<RunJobMessage>();
         await using var connection = CreateConnection(scope);
-        connection.On<RestartDeviceMessage>(nameof(RestartDeviceMessage), message => received.TrySetResult(message));
+        connection.On<RunJobMessage>(nameof(RunJobMessage), message => received.TrySetResult(message));
         await connection.StartAsync();
 
-        var sent = await Send(scope, messenger => messenger.SendRestartRequestAsync(deviceId));
+        var sent = await Send(scope, messenger => messenger.SendRunJobAsync(deviceId, new RunJobMessage(1, "restart")));
 
         Assert.That(sent, Is.True);
         Assert.That(await received.Task.WaitAsync(TimeSpan.FromSeconds(10)), Is.Not.Null);
@@ -33,12 +33,12 @@ public class DeviceMessagingTests
         await using var scope = new TestScope();
         await scope.AuthenticateAsDeviceAsync();
         var deviceId = scope.DbContext.Devices.Single().Id;
-        var received = new TaskCompletionSource<RestartDeviceMessage>();
+        var received = new TaskCompletionSource<RunJobMessage>();
         await using var connection = CreateConnection(scope);
-        connection.On<RestartDeviceMessage>(nameof(RestartDeviceMessage), message => received.TrySetResult(message));
+        connection.On<RunJobMessage>(nameof(RunJobMessage), message => received.TrySetResult(message));
         await connection.StartAsync();
 
-        var sent = await Send(scope, messenger => messenger.SendRestartRequestAsync(deviceId + 1000));
+        var sent = await Send(scope, messenger => messenger.SendRunJobAsync(deviceId + 1000, new RunJobMessage(1, "restart")));
 
         Assert.That(sent, Is.False);
         Assert.That(received.Task.IsCompleted, Is.False);
@@ -52,14 +52,14 @@ public class DeviceMessagingTests
         var deviceId = scope.DbContext.Devices.Single().Id;
         await using var connection = CreateConnection(scope);
         await connection.StartAsync();
-        Assert.That(await Send(scope, messenger => messenger.SendSecurityScanRequestAsync(deviceId)), Is.True);
+        Assert.That(await Send(scope, messenger => messenger.SendRunJobAsync(deviceId, new RunJobMessage(1, "security-scan"))), Is.True);
 
         await connection.StopAsync();
 
         var disconnected = false;
         for (var attempt = 0; attempt < 50 && !disconnected; attempt++)
         {
-            disconnected = !await Send(scope, messenger => messenger.SendSecurityScanRequestAsync(deviceId));
+            disconnected = !await Send(scope, messenger => messenger.SendRunJobAsync(deviceId, new RunJobMessage(1, "security-scan")));
             if (!disconnected)
             {
                 await Task.Delay(100);
