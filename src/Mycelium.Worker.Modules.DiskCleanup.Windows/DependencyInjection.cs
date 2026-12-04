@@ -1,15 +1,18 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
-using Mycelium.Worker.Modules.DiskCleanup.Windows.Cleaning;
+using Microsoft.Extensions.DependencyInjection;
+using Mycelium.Worker.Abstractions.Modules;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Jobs;
+using Mycelium.Worker.Modules.Disks.Windows.Cleaning;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Windows;
+namespace Mycelium.Worker.Modules.Disks.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsDiskCleaner(this IServiceCollection services)
+    public static IServiceCollection AddWindowsDiskCleanup(this IServiceCollection services)
     {
+        services.AddSingleton<IWorkerModule, DiskCleanupJob>();
         services.TryAddSingleton<IFileSystem, PhysicalFileSystem>();
         services.AddSingleton<IDiskCleaner>(provider => new WindowsDiskCleaner(
             provider.GetRequiredService<IFileSystem>(),

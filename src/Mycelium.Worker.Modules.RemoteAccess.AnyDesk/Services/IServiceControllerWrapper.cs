@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace Mycelium.Worker.Modules.RemoteAccess.AnyDesk.Services;
+namespace Mycelium.Worker.Modules.Access.AnyDesk.Services;
 
 public interface IServiceControllerWrapper
 {

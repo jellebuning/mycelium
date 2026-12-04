@@ -1,9 +1,9 @@
 using Mycelium.Worker.Abstractions.Windows;
-using Mycelium.Worker.Modules.Disk.Windows.Reading;
+using Mycelium.Worker.Modules.Disks.Windows.Reading;
 using NSubstitute;
 using NUnit.Framework;
 
-namespace Mycelium.Worker.Modules.Disk.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Windows;
 
 public class WindowsDiskReaderTests
 {

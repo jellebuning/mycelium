@@ -1,7 +1,7 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Restart.Abstractions.Restarting;
+using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 
-namespace Mycelium.Worker.Modules.Restart.Windows.Restarting;
+namespace Mycelium.Worker.Modules.Machine.Windows.Restarting;
 
 public sealed class WindowsDeviceRestarter(IProcessRunner processRunner) : IDeviceRestarter
 {

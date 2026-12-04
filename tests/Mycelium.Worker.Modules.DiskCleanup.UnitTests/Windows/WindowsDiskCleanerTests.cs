@@ -1,9 +1,9 @@
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
-using Mycelium.Worker.Modules.DiskCleanup.Windows.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Windows.Cleaning;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Windows;
 
 public class WindowsDiskCleanerTests
 {

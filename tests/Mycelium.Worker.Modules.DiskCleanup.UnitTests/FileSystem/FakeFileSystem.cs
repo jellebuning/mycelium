@@ -1,6 +1,6 @@
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.UnitTests.FileSystem;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.FileSystem;
 
 public sealed class FakeFileSystem : IFileSystem
 {

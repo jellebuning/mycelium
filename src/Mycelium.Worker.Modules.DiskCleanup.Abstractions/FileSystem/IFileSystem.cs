@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
+namespace Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
 public interface IFileSystem
 {

@@ -1,7 +1,7 @@
 using Mycelium.Contracts.Dto.Device.Security;
 using Mycelium.Worker.Abstractions.Windows;
 
-namespace Mycelium.Worker.Modules.SecurityInfo.Windows.Reading;
+namespace Mycelium.Worker.Modules.Security.Windows.Reading;
 
 #pragma warning disable CA1416
 public sealed class FirewallSettingsReader(IWmiQueryService wmiQueryService) : IFirewallSettingsReader

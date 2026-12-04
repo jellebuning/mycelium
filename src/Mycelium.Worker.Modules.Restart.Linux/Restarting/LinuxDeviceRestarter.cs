@@ -1,7 +1,7 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Restart.Abstractions.Restarting;
+using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 
-namespace Mycelium.Worker.Modules.Restart.Linux.Restarting;
+namespace Mycelium.Worker.Modules.Machine.Linux.Restarting;
 
 public sealed class LinuxDeviceRestarter(IProcessRunner processRunner) : IDeviceRestarter
 {

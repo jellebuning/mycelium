@@ -77,11 +77,11 @@ public class WorkerArchitectureRules
     }
 
     [TestCaseSource(nameof(ModuleProjectNames))]
-    public void ModuleProject_ReferencesOnlyItsOwnAbstractionsTheKernelAbstractionsAndContracts(string project)
+    public void ModuleProject_ReferencesOnlyItsOwnModuleAndAbstractionsTheKernelAbstractionsAndContracts(string project)
     {
-        var allowed = new[] { "Mycelium.Contracts", "Mycelium.Worker.Abstractions", $"{ModulePrefix}{ModuleOf(project)}.Abstractions" };
+        var allowed = new[] { "Mycelium.Contracts", "Mycelium.Worker.Abstractions", $"{ModulePrefix}{ModuleOf(project)}.Abstractions", $"{ModulePrefix}{ModuleOf(project)}" };
 
-        Assert.That(SolutionModel.Get(project).ProjectReferences, Is.SubsetOf(allowed), $"{project} may only reference its own Abstractions, Mycelium.Worker.Abstractions and Mycelium.Contracts.");
+        Assert.That(SolutionModel.Get(project).ProjectReferences, Is.SubsetOf(allowed), $"{project} may only reference its own module, its own Abstractions, Mycelium.Worker.Abstractions and Mycelium.Contracts.");
     }
 
     [Test]
@@ -103,8 +103,11 @@ public class WorkerArchitectureRules
     }
 
     // Connectivity depends on the runtime (it hands commands to it); nothing else is allowed.
+    // A platform project registers its module, so it may reference that module project.
     private static IEnumerable<string> AllowedKernelReferences(string project) =>
-        project == "Mycelium.Worker.Connectivity" ? ["Mycelium.Worker.Runtime"] : [];
+        project == "Mycelium.Worker.Connectivity" ? ["Mycelium.Worker.Runtime"]
+        : project.StartsWith(ModulePrefix, StringComparison.Ordinal) ? [$"{ModulePrefix}{ModuleOf(project)}"]
+        : [];
 
     [Test]
     public void EveryModuleHasItsOwnAbstractionsProject()

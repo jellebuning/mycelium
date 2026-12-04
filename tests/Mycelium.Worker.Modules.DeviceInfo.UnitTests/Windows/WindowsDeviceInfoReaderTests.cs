@@ -1,9 +1,9 @@
-using Mycelium.Worker.Modules.DeviceInfo.Windows.Reading;
-using Mycelium.Worker.Modules.DeviceInfo.Windows.Hardware;
+using Mycelium.Worker.Modules.Machine.Windows.Reading;
+using Mycelium.Worker.Modules.Machine.Windows.Hardware;
 using Mycelium.Worker.Abstractions.Windows;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.DeviceInfo.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Windows;
 
 public class WindowsDeviceInfoReaderTests
 {

@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.TimeSync\Mycelium.Worker.Modules.TimeSync.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.TimeSync.Windows\Mycelium.Worker.Modules.TimeSync.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Machine\Mycelium.Worker.Modules.Machine.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Machine.Windows\Mycelium.Worker.Modules.Machine.Windows.csproj" />
   </ItemGroup>
 
   <ItemGroup>

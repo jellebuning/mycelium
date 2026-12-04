@@ -1,6 +1,6 @@
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
 
 public sealed class DirectoryCleaner(IFileSystem fileSystem, Func<FileSystemEntry, bool>? isProtected = null)
 {

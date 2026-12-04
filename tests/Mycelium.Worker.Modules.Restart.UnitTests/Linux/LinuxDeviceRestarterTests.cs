@@ -1,8 +1,8 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Restart.Linux.Restarting;
+using Mycelium.Worker.Modules.Machine.Linux.Restarting;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.Restart.UnitTests.Linux;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Linux;
 
 public class LinuxDeviceRestarterTests
 {

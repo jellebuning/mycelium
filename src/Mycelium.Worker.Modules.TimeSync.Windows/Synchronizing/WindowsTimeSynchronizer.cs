@@ -1,7 +1,7 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.TimeSync.Abstractions.Synchronizing;
+using Mycelium.Worker.Modules.Machine.Abstractions.Synchronizing;
 
-namespace Mycelium.Worker.Modules.TimeSync.Windows.Synchronizing;
+namespace Mycelium.Worker.Modules.Machine.Windows.Synchronizing;
 
 public class WindowsTimeSynchronizer(IProcessRunner processRunner) : ITimeSynchronizer
 {

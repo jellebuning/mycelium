@@ -1,8 +1,8 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.TimeSync.Windows.Synchronizing;
+using Mycelium.Worker.Modules.Machine.Windows.Synchronizing;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.TimeSync.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Windows;
 
 public class WindowsTimeSynchronizerTests
 {

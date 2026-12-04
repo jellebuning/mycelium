@@ -1,10 +1,10 @@
 using FluentValidation;
 using Mycelium.Api.Features.Devices.v1.PingDevice;
-using Mycelium.Api.Features.Devices.v1.ReportDiskCleanupResult;
-using Mycelium.Api.Features.Devices.v1.UpdateDeviceInformation;
-using Mycelium.Api.Features.Devices.v1.UpdateDisks;
-using Mycelium.Api.Features.Devices.v1.UpdateSecurityInformation;
-using Mycelium.Api.Features.Devices.v1.UpdateSoftwareInformation;
+using Mycelium.Api.Features.Devices.v1.Disks.ReportDiskCleanupResult;
+using Mycelium.Api.Features.Devices.v1.Machine.UpdateDeviceInformation;
+using Mycelium.Api.Features.Devices.v1.Disks.UpdateDisks;
+using Mycelium.Api.Features.Devices.v1.Security.UpdateSecurityInformation;
+using Mycelium.Api.Features.Devices.v1.Software.UpdateSoftwareInformation;
 using Mycelium.Contracts.Results;
 using NUnit.Framework;
 

@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.RemoteAccess\Mycelium.Worker.Modules.RemoteAccess.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.RemoteAccess.AnyDesk\Mycelium.Worker.Modules.RemoteAccess.AnyDesk.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Access\Mycelium.Worker.Modules.Access.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Access.AnyDesk\Mycelium.Worker.Modules.Access.AnyDesk.csproj" />
   </ItemGroup>
 
   <ItemGroup>

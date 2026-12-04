@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Mycelium.Worker.Modules.DeviceInfo.Windows.Hardware;
+namespace Mycelium.Worker.Modules.Machine.Windows.Hardware;
 
 internal static class Kernel32Helper
 {

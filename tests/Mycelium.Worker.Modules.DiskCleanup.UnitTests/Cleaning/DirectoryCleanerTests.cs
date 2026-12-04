@@ -1,7 +1,7 @@
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.UnitTests.FileSystem;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.UnitTests.FileSystem;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.UnitTests.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Cleaning;
 
 public class DirectoryCleanerTests
 {

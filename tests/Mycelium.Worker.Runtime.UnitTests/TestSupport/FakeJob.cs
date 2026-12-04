@@ -3,11 +3,9 @@ using Mycelium.Worker.Abstractions.Jobs;
 
 namespace Mycelium.Worker.Runtime.UnitTests.TestSupport;
 
-internal sealed class FakeJob(string key, bool supported = true) : IJob
+internal sealed class FakeJob(string key) : IJob
 {
     public string Key { get; } = key;
-
-    public bool IsSupported { get; } = supported;
 
     public int Runs { get; private set; }
 

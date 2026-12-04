@@ -1,21 +1,20 @@
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.RemoteAccess.Abstractions.Access;
-using Mycelium.Worker.Modules.RemoteAccess.Jobs;
+using Mycelium.Worker.Modules.Access.Abstractions.Access;
+using Mycelium.Worker.Modules.Access.Jobs;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.RemoteAccess.UnitTests.Jobs;
+namespace Mycelium.Worker.Modules.Access.UnitTests.Jobs;
 
 public class RemoteAccessJobTests
 {
     private static JobContext Context(IDeviceApiClient api) => new(9, DateTime.UtcNow, api, TimeProvider.System);
 
     [Test]
-    public void WithoutAService_IsUnsupported()
+    public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new RemoteAccessJob().IsSupported, Is.False);
-        Assert.That(new RemoteAccessJob().Key, Is.EqualTo("remote-access"));
+        Assert.That(new RemoteAccessJob(Substitute.For<IRemoteAccessService>()).Key, Is.EqualTo("remote-access"));
     }
 
     [Test]

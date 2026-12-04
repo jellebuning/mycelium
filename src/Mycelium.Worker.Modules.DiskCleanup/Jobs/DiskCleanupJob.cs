@@ -1,12 +1,13 @@
 using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Contracts.Results;
+using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Jobs;
+namespace Mycelium.Worker.Modules.Disks.Jobs;
 
 /// <summary>Deletes old temporary files. Unsupported when no cleaner is registered for this OS.</summary>
-public sealed class DiskCleanupJob(IDiskCleaner? cleaner = null) : Job<DiskCleanupResultDto>
+public sealed class DiskCleanupJob(IDiskCleaner cleaner, IDeviceApiClient api, TimeProvider clock) : Job<DiskCleanupResultDto>(api, clock)
 {
     public const string JobKey = "disk-cleanup";
 
@@ -17,8 +18,6 @@ public sealed class DiskCleanupJob(IDiskCleaner? cleaner = null) : Job<DiskClean
     public static readonly DiskCleanupOptions Options = new(TimeSpan.FromHours(24), TimeSpan.FromDays(7));
 
     public override string Key => JobKey;
-
-    public override bool IsSupported => cleaner is not null;
 
     protected override string ResultPath => "disk-cleanup/result";
 

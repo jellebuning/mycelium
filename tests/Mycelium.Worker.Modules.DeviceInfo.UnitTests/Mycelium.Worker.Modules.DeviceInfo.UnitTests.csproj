@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.DeviceInfo\Mycelium.Worker.Modules.DeviceInfo.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.DeviceInfo.Windows\Mycelium.Worker.Modules.DeviceInfo.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Machine\Mycelium.Worker.Modules.Machine.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Machine.Windows\Mycelium.Worker.Modules.Machine.Windows.csproj" />
   </ItemGroup>
 
   <ItemGroup>

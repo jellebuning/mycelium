@@ -22,10 +22,15 @@ public static class DependencyInjection
         services.AddTransient<AuthenticationDelegatingHandler>();
 
         services.AddHttpClient(DeviceSession.AnonymousClientName, client => Configure(client, options));
-        services.AddHttpClient<DeviceApiClient>(client => Configure(client, options))
+        // Created per request, after registration, so the base address can contain the device id.
+        services.AddHttpClient(DeviceApiClient.HttpClientName, (provider, client) =>
+            {
+                Configure(client, options);
+                client.BaseAddress = new Uri(options.ApiBaseAddress, $"api/v1/devices/{provider.GetRequiredService<DeviceSession>().DeviceId}/");
+            })
             .AddHttpMessageHandler<AuthenticationDelegatingHandler>();
 
-        services.AddSingleton<IDeviceApiClient>(sp => sp.GetRequiredService<DeviceApiClient>());
+        services.AddSingleton<IDeviceApiClient, DeviceApiClient>();
         services.AddSingleton<IWorkerApi, WorkerApi>();
 
         // Registration must start first: everything below relies on the device credentials.

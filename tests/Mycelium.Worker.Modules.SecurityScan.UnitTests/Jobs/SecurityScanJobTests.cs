@@ -1,21 +1,20 @@
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.SecurityScan.Abstractions.Scanning;
-using Mycelium.Worker.Modules.SecurityScan.Jobs;
+using Mycelium.Worker.Modules.Security.Abstractions.Scanning;
+using Mycelium.Worker.Modules.Security.Jobs;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.SecurityScan.UnitTests.Jobs;
+namespace Mycelium.Worker.Modules.Security.UnitTests.Jobs;
 
 public class SecurityScanJobTests
 {
     private static JobContext Context(IDeviceApiClient api) => new(3, DateTime.UtcNow, api, TimeProvider.System);
 
     [Test]
-    public void WithoutAScanner_IsUnsupported()
+    public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new SecurityScanJob().IsSupported, Is.False);
-        Assert.That(new SecurityScanJob().Key, Is.EqualTo("security-scan"));
+        Assert.That(new SecurityScanJob(Substitute.For<ISecurityScanner>()).Key, Is.EqualTo("security-scan"));
     }
 
     [Test]

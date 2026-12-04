@@ -20,9 +20,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disk\Mycelium.Worker.Modules.Disk.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disk.Windows\Mycelium.Worker.Modules.Disk.Windows.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disk.Linux\Mycelium.Worker.Modules.Disk.Linux.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disks\Mycelium.Worker.Modules.Disks.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disks.Windows\Mycelium.Worker.Modules.Disks.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Disks.Linux\Mycelium.Worker.Modules.Disks.Linux.csproj" />
   </ItemGroup>
 
   <ItemGroup>

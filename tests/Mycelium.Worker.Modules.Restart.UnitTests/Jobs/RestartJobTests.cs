@@ -1,21 +1,20 @@
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.Restart.Abstractions.Restarting;
-using Mycelium.Worker.Modules.Restart.Jobs;
+using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
+using Mycelium.Worker.Modules.Machine.Jobs;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.Restart.UnitTests.Jobs;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Jobs;
 
 public class RestartJobTests
 {
     private static JobContext Context(IDeviceApiClient api) => new(7, DateTime.UtcNow, api, TimeProvider.System);
 
     [Test]
-    public void WithoutARestarter_IsUnsupported()
+    public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new RestartJob().IsSupported, Is.False);
-        Assert.That(new RestartJob().Key, Is.EqualTo("restart"));
+        Assert.That(new RestartJob(Substitute.For<IDeviceRestarter>()).Key, Is.EqualTo("restart"));
     }
 
     [Test]

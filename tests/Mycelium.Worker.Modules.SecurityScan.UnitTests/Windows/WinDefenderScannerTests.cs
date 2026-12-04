@@ -1,8 +1,8 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.SecurityScan.Windows.Scanning;
+using Mycelium.Worker.Modules.Security.Windows.Scanning;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.SecurityScan.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Security.UnitTests.Windows;
 
 public class WinDefenderScannerTests
 {

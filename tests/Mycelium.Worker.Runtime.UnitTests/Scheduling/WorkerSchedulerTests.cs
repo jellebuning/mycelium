@@ -27,7 +27,7 @@ internal sealed class WorkerSchedulerTests
     private WorkerScheduler Create(IEnumerable<IWorkerModule> modules, params JobDefinitionDto[] definitions)
     {
         _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns(definitions);
-        return new WorkerScheduler(modules, _workerApi, Substitute.For<IDeviceApiClient>(), _time, NullLoggerFactory.Instance);
+        return new WorkerScheduler(modules, _workerApi, _time, NullLoggerFactory.Instance);
     }
 
     private static JobDefinitionDto Def(string key, JobKind kind, JobTriggerType triggers, string? cron = null, bool enabled = true) =>
@@ -75,20 +75,6 @@ internal sealed class WorkerSchedulerTests
     }
 
     [Test]
-    public async Task Unsupported_module_is_reported_and_never_runs()
-    {
-        var job = new FakeJob("restart", supported: false);
-        var scheduler = Create([job], Def("restart", JobKind.Job, JobTriggerType.OnStartup | JobTriggerType.OnCommand));
-
-        await scheduler.StartAsync(CancellationToken.None);
-        await scheduler.ExecuteTask!;
-
-        Assert.That(job.Runs, Is.Zero);
-        await _workerApi.Received(1).ReportModuleStatusAsync(
-            Arg.Is<ModuleStatusDto>(s => s.Key == "restart" && !s.Supported), Arg.Any<CancellationToken>());
-    }
-
-    [Test]
     public async Task Invalid_cron_expression_never_runs()
     {
         var collector = new FakeCollector("disk");
@@ -105,7 +91,7 @@ internal sealed class WorkerSchedulerTests
     {
         var job = new FakeJob("time-sync");
         _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ => throw new HttpRequestException());
-        var scheduler = new WorkerScheduler([job], _workerApi, Substitute.For<IDeviceApiClient>(), _time, NullLoggerFactory.Instance);
+        var scheduler = new WorkerScheduler([job], _workerApi, _time, NullLoggerFactory.Instance);
 
         await scheduler.StartAsync(CancellationToken.None);
         await scheduler.ExecuteTask!;

@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.SecurityScan\Mycelium.Worker.Modules.SecurityScan.csproj" />
-    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.SecurityScan.Windows\Mycelium.Worker.Modules.SecurityScan.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Security\Mycelium.Worker.Modules.Security.csproj" />
+    <ProjectReference Include="..\..\src\Mycelium.Worker.Modules.Security.Windows\Mycelium.Worker.Modules.Security.Windows.csproj" />
   </ItemGroup>
 
   <ItemGroup>

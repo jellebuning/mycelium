@@ -1,8 +1,8 @@
 using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.Worker.Abstractions.Windows;
-using Mycelium.Worker.Modules.Disk.Abstractions.Reading;
+using Mycelium.Worker.Modules.Disks.Abstractions.Reading;
 
-namespace Mycelium.Worker.Modules.Disk.Windows.Reading;
+namespace Mycelium.Worker.Modules.Disks.Windows.Reading;
 
 #pragma warning disable CA1416
 public sealed class WindowsDiskReader(IWmiQueryService wmiQueryService) : IDiskReader

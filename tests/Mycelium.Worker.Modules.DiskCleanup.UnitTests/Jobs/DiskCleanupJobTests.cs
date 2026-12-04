@@ -3,11 +3,11 @@ using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Jobs;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Jobs;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.UnitTests.Jobs;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Jobs;
 
 public class DiskCleanupJobTests
 {
@@ -27,19 +27,7 @@ public class DiskCleanupJobTests
     [Test]
     public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new DiskCleanupJob().Key, Is.EqualTo("disk-cleanup"));
-    }
-
-    [Test]
-    public void WithoutACleaner_IsUnsupported()
-    {
-        Assert.That(new DiskCleanupJob().IsSupported, Is.False);
-    }
-
-    [Test]
-    public void WithACleaner_IsSupported()
-    {
-        Assert.That(new DiskCleanupJob(cleaner).IsSupported, Is.True);
+        Assert.That(new DiskCleanupJob(Substitute.For<IDiskCleaner>()).Key, Is.EqualTo("disk-cleanup"));
     }
 
     [Test]
@@ -71,15 +59,6 @@ public class DiskCleanupJobTests
             Arg.Is<JobRunReportDto<DiskCleanupResultDto>>(r =>
                 r.Result.Targets.Single().Target == "cleanup" && r.Result.Targets.Single().Errors.Single() == "boom"),
             Arg.Any<CancellationToken>());
-    }
-
-    [Test]
-    public async Task Execute_WithoutACleaner_ReturnsAnErrorAndPostsNothing()
-    {
-        var error = await new DiskCleanupJob().ExecuteAsync(context, CancellationToken.None);
-
-        Assert.That(error, Is.Not.Null);
-        await api.DidNotReceiveWithAnyArgs().PostAsync<JobRunReportDto<DiskCleanupResultDto>>(default!, default!, default);
     }
 
     [Test]

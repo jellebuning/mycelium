@@ -1,9 +1,9 @@
 using System.ServiceProcess;
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.RemoteAccess.AnyDesk.Services;
+using Mycelium.Worker.Modules.Access.AnyDesk.Services;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.RemoteAccess.UnitTests.AnyDesk;
+namespace Mycelium.Worker.Modules.Access.UnitTests.AnyDesk;
 
 #pragma warning disable CA1416
 public class AnyDeskServiceTests

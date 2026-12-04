@@ -7,7 +7,7 @@ namespace Mycelium.Worker.Connectivity.UnitTests.Api;
 public class WorkerApiTests
 {
     private static WorkerApi Create(TestSession session, FakeHttpMessageHandler handler) =>
-        new(new DeviceApiClient(new HttpClient(handler) { BaseAddress = session.Options.ApiBaseAddress }, session.Session));
+        new(TestDeviceApi.Create(session, handler));
 
     [Test]
     public async Task GetDefinitions_ReturnsAnEmptyListForAnEmptyBody()

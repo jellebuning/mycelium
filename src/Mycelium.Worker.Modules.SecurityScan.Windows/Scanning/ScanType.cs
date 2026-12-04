@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.SecurityScan.Windows.Scanning;
+namespace Mycelium.Worker.Modules.Security.Windows.Scanning;
 
 public enum ScanType
 {

@@ -1,21 +1,20 @@
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
-using Mycelium.Worker.Modules.TimeSync.Abstractions.Synchronizing;
-using Mycelium.Worker.Modules.TimeSync.Jobs;
+using Mycelium.Worker.Modules.Machine.Abstractions.Synchronizing;
+using Mycelium.Worker.Modules.Machine.Jobs;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.TimeSync.UnitTests.Jobs;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Jobs;
 
 public class TimeSyncJobTests
 {
     private static JobContext Context(IDeviceApiClient api) => new(null, DateTime.UtcNow, api, TimeProvider.System);
 
     [Test]
-    public void WithoutASynchronizer_IsUnsupported()
+    public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new TimeSyncJob().IsSupported, Is.False);
-        Assert.That(new TimeSyncJob().Key, Is.EqualTo("time-sync"));
+        Assert.That(new TimeSyncJob(Substitute.For<ITimeSynchronizer>()).Key, Is.EqualTo("time-sync"));
     }
 
     [Test]

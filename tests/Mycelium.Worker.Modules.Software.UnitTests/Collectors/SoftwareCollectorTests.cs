@@ -11,21 +11,7 @@ public class SoftwareCollectorTests
     [Test]
     public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new SoftwareCollector().Key, Is.EqualTo("software"));
-    }
-
-    [Test]
-    public void WithoutAReader_IsUnsupported()
-    {
-        Assert.That(new SoftwareCollector().IsSupported, Is.False);
-    }
-
-    [Test]
-    public async Task WithoutAReader_Collecting_Throws()
-    {
-        var api = Substitute.For<IDeviceApiClient>();
-
-        await Assert.ThatAsync(() => new SoftwareCollector().CollectAsync(api, CancellationToken.None), Throws.InvalidOperationException);
+        Assert.That(new SoftwareCollector(Substitute.For<ISoftwareReader>(), Substitute.For<IDeviceApiClient>()).Key, Is.EqualTo("software"));
     }
 
     [Test]
@@ -35,11 +21,9 @@ public class SoftwareCollectorTests
         var reader = Substitute.For<ISoftwareReader>();
         reader.Read().Returns(data);
         var api = Substitute.For<IDeviceApiClient>();
-        var collector = new SoftwareCollector(reader);
+        var collector = new SoftwareCollector(reader, api);
 
-        await collector.CollectAsync(api, CancellationToken.None);
-
-        Assert.That(collector.IsSupported, Is.True);
+        await collector.CollectAsync(CancellationToken.None);
         await api.Received(1).PutAsync("software", data, Arg.Any<CancellationToken>());
     }
 }

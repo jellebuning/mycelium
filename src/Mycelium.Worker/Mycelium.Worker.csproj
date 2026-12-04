@@ -20,27 +20,18 @@
     <ProjectReference Include="..\Mycelium.Worker.Runtime\Mycelium.Worker.Runtime.csproj" />
     <ProjectReference Include="..\Mycelium.Worker.Connectivity\Mycelium.Worker.Connectivity.csproj" />
     <ProjectReference Include="..\Mycelium.Worker.Platform.Windows\Mycelium.Worker.Platform.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.DeviceInfo\Mycelium.Worker.Modules.DeviceInfo.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.DeviceInfo.Windows\Mycelium.Worker.Modules.DeviceInfo.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk\Mycelium.Worker.Modules.Disk.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk.Linux\Mycelium.Worker.Modules.Disk.Linux.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Disk.Windows\Mycelium.Worker.Modules.Disk.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup\Mycelium.Worker.Modules.DiskCleanup.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup.Linux\Mycelium.Worker.Modules.DiskCleanup.Linux.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.DiskCleanup.Windows\Mycelium.Worker.Modules.DiskCleanup.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.RemoteAccess\Mycelium.Worker.Modules.RemoteAccess.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.RemoteAccess.AnyDesk\Mycelium.Worker.Modules.RemoteAccess.AnyDesk.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart\Mycelium.Worker.Modules.Restart.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart.Linux\Mycelium.Worker.Modules.Restart.Linux.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart.Windows\Mycelium.Worker.Modules.Restart.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityInfo\Mycelium.Worker.Modules.SecurityInfo.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityInfo.Windows\Mycelium.Worker.Modules.SecurityInfo.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityScan\Mycelium.Worker.Modules.SecurityScan.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityScan.Windows\Mycelium.Worker.Modules.SecurityScan.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Machine\Mycelium.Worker.Modules.Machine.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Machine.Windows\Mycelium.Worker.Modules.Machine.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disks\Mycelium.Worker.Modules.Disks.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disks.Linux\Mycelium.Worker.Modules.Disks.Linux.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Disks.Windows\Mycelium.Worker.Modules.Disks.Windows.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Access\Mycelium.Worker.Modules.Access.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Access.AnyDesk\Mycelium.Worker.Modules.Access.AnyDesk.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Machine.Linux\Mycelium.Worker.Modules.Machine.Linux.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Security\Mycelium.Worker.Modules.Security.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Security.Windows\Mycelium.Worker.Modules.Security.Windows.csproj" />
     <ProjectReference Include="..\Mycelium.Worker.Modules.Software\Mycelium.Worker.Modules.Software.csproj" />
     <ProjectReference Include="..\Mycelium.Worker.Modules.Software.Windows\Mycelium.Worker.Modules.Software.Windows.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.TimeSync\Mycelium.Worker.Modules.TimeSync.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.TimeSync.Windows\Mycelium.Worker.Modules.TimeSync.Windows.csproj" />
   </ItemGroup>
 
 </Project>

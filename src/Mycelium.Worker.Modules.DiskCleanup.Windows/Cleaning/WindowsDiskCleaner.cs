@@ -1,8 +1,8 @@
-﻿using Mycelium.Contracts.Dto.Device.DiskCleanup;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
+using Mycelium.Contracts.Dto.Device.DiskCleanup;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Windows.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.Windows.Cleaning;
 
 public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDirectory, string usersDirectory) : IDiskCleaner
 {

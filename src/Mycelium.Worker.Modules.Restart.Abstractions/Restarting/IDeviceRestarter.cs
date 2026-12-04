@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.Restart.Abstractions.Restarting;
+namespace Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 
 /// <summary>Schedules a restart of the device. One implementation per supported platform.</summary>
 public interface IDeviceRestarter

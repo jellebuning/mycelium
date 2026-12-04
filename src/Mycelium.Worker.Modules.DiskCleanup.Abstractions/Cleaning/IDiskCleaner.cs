@@ -1,6 +1,6 @@
 using Mycelium.Contracts.Dto.Device.DiskCleanup;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
 
 /// <summary>Platform strategy that cleans the temporary locations of one OS.</summary>
 public interface IDiskCleaner

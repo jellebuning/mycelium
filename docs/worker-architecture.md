@@ -16,7 +16,7 @@ Cron is the standard five-field format, evaluated in the device's local time zon
 ## Flow
 
 1. `DeviceRegistrationService` loads or creates the device credentials (`credentials.json`) and registers with the API. It is registered first, so everything after it has credentials.
-2. `WorkerScheduler` fetches the effective definitions (`GET devices/{id}/jobs`), reports modules that are unsupported on this OS (`PUT devices/{id}/modules/{key}/status`) and starts one loop per module: an `OnStartup` run, then runs on the cron schedule.
+2. `WorkerScheduler` fetches the effective definitions (`GET devices/{id}/jobs`), starts one loop per registered module: an `OnStartup` run, then runs on the cron schedule.
 3. The API can start a job on demand: `POST devices/{id}/jobs/{key}/run` creates a `Pending` run and sends one generic SignalR message, `RunJobMessage(runId, key)`. If the device is offline or not connected the call fails fast with a conflict and the run is marked `Failed`.
 4. `ModuleRunner` executes a module with a timeout and without overlapping runs of the same key. A job returns `JobResult<T>` (a union of the result or an `Error`). On success the base class posts `JobRunReportDto<T>` to the job's typed endpoint; on failure or timeout the runner posts a failure envelope (`POST devices/{id}/jobs/{key}/failure`) with status `Failed` or `TimedOut`.
 5. A run that never reports back (the worker was restarted or killed) is failed by the API: `InterruptedRunSweep` marks runs that are still `Pending`/`Running` past their timeout plus a grace period as `Failed`.
@@ -29,36 +29,34 @@ Mycelium.Worker.Abstractions          kernel contracts: IJob, Job<T>, ICollector
 Mycelium.Worker.Runtime               scheduler, module runner, cron, process runner
 Mycelium.Worker.Connectivity          authentication, API client, SignalR command channel, heartbeat
 Mycelium.Worker.Platform.Windows      Windows platform services (WMI, registry)
-Mycelium.Worker.Modules.<Module>.Abstractions   the strategy interface of a module
-Mycelium.Worker.Modules.<Module>                 the collector/job and its registration
-Mycelium.Worker.Modules.<Module>.Windows|Linux   one project per platform strategy
+Mycelium.Worker.Modules.<Category>.Abstractions   the strategy interfaces of a category
+Mycelium.Worker.Modules.<Category>                the collectors/jobs of a category
+Mycelium.Worker.Modules.<Category>.Windows|Linux  one project per platform: the strategies, and the registration of the category's collectors/jobs
 ```
 
-Modules: `Disk`, `DiskCleanup`, `DeviceInfo`, `Software`, `SecurityInfo`, `Restart`, `TimeSync`, `SecurityScan`, `RemoteAccess` (`.AnyDesk`).
+Modules are grouped by category. The categories use the same names as the folders in `Mycelium.Api.Features.Devices/v1` (`Disks`, `Security`, `Software`, `Machine`), so a feature is easy to find on both sides. A category holds every collector and job of that area; a platform project registers only those it has an implementation for.
 
-| Module | Kind | Windows | Linux |
-|---|---|---|---|
-| disk | collector | yes | yes |
-| device-info, security-info, software | collector | yes | unsupported |
-| disk-cleanup | job (command) | yes | yes |
-| restart | job (command) | yes | yes |
-| remote-access | job (command) | yes (AnyDesk) | unsupported |
-| security-scan | job (command) | yes (Defender) | unsupported |
-| time-sync | job (startup) | yes | unsupported |
+| Category | Collectors | Jobs | Windows | Linux |
+|---|---|---|---|---|
+| Disks | disk | disk-cleanup (command) | yes | yes |
+| Security | security-info | security-scan (command, Defender) | yes | no |
+| Software | software | | yes | no |
+| Machine | device-info | restart (command), time-sync (startup) | yes | restart only |
+| Access | | remote-access (command, `.AnyDesk`) | yes | no |
 
-macOS has no platform implementations yet, so every module is reported as unsupported there.
+macOS has no platform implementations yet, so no module is registered there and the worker does nothing.
 
 ## Rules (enforced by `Mycelium.Architecture.Tests`)
 
-- A module project (and each of its platform projects) references only its own `.Abstractions`, `Mycelium.Worker.Abstractions` and `Mycelium.Contracts`. No module-to-module references.
+- A category project references only its own `.Abstractions`, `Mycelium.Worker.Abstractions` and `Mycelium.Contracts`. A platform project may additionally reference its own category project (it registers it). No category-to-category references.
 - Abstractions projects reference no implementations.
 - Only the host references implementation projects (modules, platform projects, runtime, connectivity).
 - No project is called `Common` or `Core`.
 - The worker never references `Mycelium.Api.*` and the API never references the worker; the two only share `Mycelium.Contracts`.
 
-## Unsupported platforms
+## Platforms without an implementation
 
-A module whose strategy is not registered for the current OS is still registered, with `IsSupported == false` (the strategy is an optional constructor dependency). It never runs and is reported to the API, so the UI can show it. There are no stubs that throw `NotImplementedException`. The host starts on Linux without DI errors (`WorkerModulesTests` builds the composition with `ValidateOnBuild`).
+A module is only registered on an OS that has an implementation for it: the platform project's `Add<Platform><Category>()` registers the platform implementations and the collector/job classes (`IWorkerModule`), and the host (`WorkerModules`) calls it only for the OS in question. A collector or job that is not registered does not exist for the worker: it never runs and is not reported, there are no placeholders or stubs. A command for a job the device does not have fails the run with "not available on this device". The host starts on Linux without DI errors (`WorkerModulesTests` builds the composition with `ValidateOnBuild`).
 
 ## Disk cleanup safety (#142)
 

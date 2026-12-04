@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace Mycelium.Worker.Modules.RemoteAccess.AnyDesk.Services;
+namespace Mycelium.Worker.Modules.Access.AnyDesk.Services;
 
 #pragma warning disable CA1416
 public sealed class ServiceControllerWrapper(string serviceName) : IServiceControllerWrapper

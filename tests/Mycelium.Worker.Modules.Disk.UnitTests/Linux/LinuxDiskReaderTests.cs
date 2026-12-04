@@ -1,9 +1,9 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Disk.Linux.Reading;
+using Mycelium.Worker.Modules.Disks.Linux.Reading;
 using NSubstitute;
 using NUnit.Framework;
 
-namespace Mycelium.Worker.Modules.Disk.UnitTests.Linux;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Linux;
 
 public class LinuxDiskReaderTests
 {

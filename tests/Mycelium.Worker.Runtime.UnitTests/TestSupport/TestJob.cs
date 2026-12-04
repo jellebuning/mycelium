@@ -1,12 +1,11 @@
+using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
 
 namespace Mycelium.Worker.Runtime.UnitTests.TestSupport;
 
-internal sealed class TestJob(JobResult<TestResult> result) : Job<TestResult>
+internal sealed class TestJob(JobResult<TestResult> result, IDeviceApiClient api, TimeProvider clock) : Job<TestResult>(api, clock)
 {
     public override string Key => "test";
-
-    public override bool IsSupported => true;
 
     protected override string ResultPath => "test/result";
 

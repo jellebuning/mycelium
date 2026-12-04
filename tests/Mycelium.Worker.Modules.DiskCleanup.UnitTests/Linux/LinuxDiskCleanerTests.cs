@@ -1,10 +1,10 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
-using Mycelium.Worker.Modules.DiskCleanup.Linux.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Linux.Cleaning;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.UnitTests.Linux;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Linux;
 
 public class LinuxDiskCleanerTests
 {

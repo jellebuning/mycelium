@@ -1,8 +1,8 @@
 using System.ServiceProcess;
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.RemoteAccess.Abstractions.Access;
+using Mycelium.Worker.Modules.Access.Abstractions.Access;
 
-namespace Mycelium.Worker.Modules.RemoteAccess.AnyDesk.Services;
+namespace Mycelium.Worker.Modules.Access.AnyDesk.Services;
 
 #pragma warning disable CA1416
 /// <remarks>Stopping the service again after the session (inactivity detection) is not implemented yet; the old worker did not do it either.</remarks>

@@ -1,31 +1,17 @@
 using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.Worker.Abstractions.Api;
-using Mycelium.Worker.Modules.Disk.Abstractions.Reading;
-using Mycelium.Worker.Modules.Disk.Collectors;
+using Mycelium.Worker.Modules.Disks.Abstractions.Reading;
+using Mycelium.Worker.Modules.Disks.Collectors;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.Disk.UnitTests.Collectors;
+namespace Mycelium.Worker.Modules.Disks.UnitTests.Collectors;
 
 public class DiskCollectorTests
 {
     [Test]
     public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new DiskCollector().Key, Is.EqualTo("disk"));
-    }
-
-    [Test]
-    public void WithoutAReader_IsUnsupported()
-    {
-        Assert.That(new DiskCollector().IsSupported, Is.False);
-    }
-
-    [Test]
-    public async Task WithoutAReader_Collecting_Throws()
-    {
-        var api = Substitute.For<IDeviceApiClient>();
-
-        await Assert.ThatAsync(() => new DiskCollector().CollectAsync(api, CancellationToken.None), Throws.InvalidOperationException);
+        Assert.That(new DiskCollector(Substitute.For<IDiskReader>()).Key, Is.EqualTo("disk"));
     }
 
     [Test]
@@ -38,8 +24,6 @@ public class DiskCollectorTests
         var collector = new DiskCollector(reader);
 
         await collector.CollectAsync(api, CancellationToken.None);
-
-        Assert.That(collector.IsSupported, Is.True);
         await api.Received(1).PutAsync("disks", disks, Arg.Any<CancellationToken>());
     }
 }

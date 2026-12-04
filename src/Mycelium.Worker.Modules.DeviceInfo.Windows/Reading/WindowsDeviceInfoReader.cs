@@ -1,9 +1,9 @@
 using Mycelium.Contracts.Dto.Device.Information;
 using Mycelium.Worker.Abstractions.Windows;
-using Mycelium.Worker.Modules.DeviceInfo.Abstractions.Reading;
-using Mycelium.Worker.Modules.DeviceInfo.Windows.Hardware;
+using Mycelium.Worker.Modules.Machine.Abstractions.Reading;
+using Mycelium.Worker.Modules.Machine.Windows.Hardware;
 
-namespace Mycelium.Worker.Modules.DeviceInfo.Windows.Reading;
+namespace Mycelium.Worker.Modules.Machine.Windows.Reading;
 
 #pragma warning disable CA1416
 public sealed class WindowsDeviceInfoReader(IWmiQueryService wmiQueryService, IMemoryInfoProvider memoryInfoProvider) : IDeviceInfoReader

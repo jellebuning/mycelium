@@ -8,11 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mycelium.Worker.Abstractions\Mycelium.Worker.Abstractions.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.Restart.Abstractions\Mycelium.Worker.Modules.Restart.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Machine.Abstractions\Mycelium.Worker.Modules.Machine.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Machine\Mycelium.Worker.Modules.Machine.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Mycelium.Worker.Modules.Restart.UnitTests" />
+    <InternalsVisibleTo Include="Mycelium.Worker.Modules.Machine.UnitTests" />
   </ItemGroup>
 
 </Project>

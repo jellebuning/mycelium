@@ -15,7 +15,6 @@ namespace Mycelium.Worker.Runtime.UnitTests.Execution;
 internal sealed class ModuleRunnerTests
 {
     private IWorkerApi _workerApi = null!;
-    private IDeviceApiClient _deviceApi = null!;
     private FakeTimeProvider _time = null!;
     private ModuleRunner _runner = null!;
 
@@ -23,9 +22,8 @@ internal sealed class ModuleRunnerTests
     public void SetUp()
     {
         _workerApi = Substitute.For<IWorkerApi>();
-        _deviceApi = Substitute.For<IDeviceApiClient>();
         _time = new FakeTimeProvider();
-        _runner = new ModuleRunner(_workerApi, _deviceApi, _time, NullLogger<ModuleRunner>.Instance);
+        _runner = new ModuleRunner(_workerApi, _time, NullLogger<ModuleRunner>.Instance);
     }
 
     private static JobDefinitionDto Definition(string key, JobKind kind, int timeoutSeconds = 30) =>

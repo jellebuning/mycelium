@@ -1,9 +1,9 @@
-using Mycelium.Worker.Modules.SecurityInfo.Windows.Reading;
+using Mycelium.Worker.Modules.Security.Windows.Reading;
 using Mycelium.Contracts.Dto.Device.Security;
 using Mycelium.Worker.Abstractions.Windows;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.SecurityInfo.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Security.UnitTests.Windows;
 
 public class WindowsSecurityInfoReaderTests
 {

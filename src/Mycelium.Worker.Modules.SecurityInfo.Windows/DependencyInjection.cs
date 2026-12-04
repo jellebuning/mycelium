@@ -1,13 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
-using Mycelium.Worker.Modules.SecurityInfo.Abstractions.Reading;
-using Mycelium.Worker.Modules.SecurityInfo.Windows.Reading;
+using Mycelium.Worker.Abstractions.Modules;
+using Mycelium.Worker.Modules.Security.Abstractions.Reading;
+using Mycelium.Worker.Modules.Security.Collectors;
+using Mycelium.Worker.Modules.Security.Windows.Reading;
 
-namespace Mycelium.Worker.Modules.SecurityInfo.Windows;
+namespace Mycelium.Worker.Modules.Security.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsSecurityInfoReader(this IServiceCollection services)
+    public static IServiceCollection AddWindowsSecurityInfo(this IServiceCollection services)
     {
+        services.AddSingleton<IWorkerModule, SecurityInfoCollector>();
         services.AddSingleton<IFirewallSettingsReader, FirewallSettingsReader>();
         services.AddSingleton<ISecurityInfoReader, WindowsSecurityInfoReader>();
         return services;

@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
 
 internal sealed class DirectoryCleanCounters
 {

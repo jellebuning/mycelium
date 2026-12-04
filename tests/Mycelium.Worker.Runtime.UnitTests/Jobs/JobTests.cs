@@ -20,13 +20,13 @@ internal sealed class JobTests
     {
         _api = Substitute.For<IDeviceApiClient>();
         _time = new FakeTimeProvider();
-        _context = new JobContext(12, _time.GetUtcNow().UtcDateTime, _api, _time);
+        _context = new JobContext(12, _time.GetUtcNow().UtcDateTime);
     }
 
     [Test]
     public async Task Success_posts_the_result_with_the_run_envelope_to_the_result_path()
     {
-        var job = new TestJob(new TestResult(3));
+        var job = new TestJob(new TestResult(3), _api, _time);
         _time.Advance(TimeSpan.FromSeconds(5));
 
         var error = await job.ExecuteAsync(_context, CancellationToken.None);
@@ -41,7 +41,7 @@ internal sealed class JobTests
     [Test]
     public async Task Error_is_returned_and_nothing_is_posted()
     {
-        var job = new TestJob(Error.Failure("Test.Broken", "it broke"));
+        var job = new TestJob(Error.Failure("Test.Broken", "it broke"), _api, _time);
 
         var error = await job.ExecuteAsync(_context, CancellationToken.None);
 

@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mycelium.Worker.Abstractions\Mycelium.Worker.Abstractions.csproj" />
-    <ProjectReference Include="..\Mycelium.Worker.Modules.SecurityScan.Abstractions\Mycelium.Worker.Modules.SecurityScan.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Worker.Modules.Security.Abstractions\Mycelium.Worker.Modules.Security.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

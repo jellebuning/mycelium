@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using Mycelium.Contracts.Dto.Device.Jobs;
-using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Jobs;
 using Mycelium.Worker.Abstractions.Modules;
 using Mycelium.Worker.Runtime.Api;
@@ -10,7 +9,6 @@ namespace Mycelium.Worker.Runtime.Execution;
 /// <summary>Runs a single module once: no overlap per key, a timeout, failure isolation and reporting.</summary>
 internal sealed class ModuleRunner(
     IWorkerApi workerApi,
-    IDeviceApiClient deviceApi,
     TimeProvider timeProvider,
     ILogger<ModuleRunner> logger)
 {
@@ -40,12 +38,12 @@ internal sealed class ModuleRunner(
             switch (module)
             {
                 case ICollector collector:
-                    await collector.CollectAsync(deviceApi, linked.Token);
+                    await collector.CollectAsync(linked.Token);
                     await ReportStatusAsync(module.Key, success: true, error: null, stoppingToken);
                     break;
 
                 case IJob job:
-                    var error = await job.ExecuteAsync(new JobContext(runId, startedAt, deviceApi, timeProvider), linked.Token);
+                    var error = await job.ExecuteAsync(new JobContext(runId, startedAt), linked.Token);
                     if (error is not null)
                     {
                         await ReportFailureAsync(module.Key, runId, JobRunStatus.Failed, startedAt, error.Description, stoppingToken);

@@ -7,8 +7,7 @@ namespace Mycelium.Worker.Connectivity.UnitTests.Api;
 
 public class DeviceApiClientTests
 {
-    private static DeviceApiClient Create(TestSession session, FakeHttpMessageHandler handler) =>
-        new(new HttpClient(handler) { BaseAddress = session.Options.ApiBaseAddress }, session.Session);
+    private static DeviceApiClient Create(TestSession session, FakeHttpMessageHandler handler) => TestDeviceApi.Create(session, handler);
 
     [Test]
     public async Task GetAsync_ReadsTheApisStringEnumsAndCamelCase()

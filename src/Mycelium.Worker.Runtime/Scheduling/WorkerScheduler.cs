@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Mycelium.Contracts.Dto.Device.Jobs;
-using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Modules;
 using Mycelium.Worker.Runtime.Api;
 using Mycelium.Worker.Runtime.Execution;
@@ -10,16 +9,15 @@ namespace Mycelium.Worker.Runtime.Scheduling;
 
 /// <summary>
 /// One trigger model for everything: fetch the definitions, run what is enabled on startup, on its interval
-/// or on command. Modules without an implementation for this OS are reported unsupported and never run.
+/// or on command. Only registered modules run; a module without an implementation for this OS is simply not registered.
 /// </summary>
 public sealed class WorkerScheduler(
     IEnumerable<IWorkerModule> modules,
     IWorkerApi workerApi,
-    IDeviceApiClient deviceApi,
     TimeProvider timeProvider,
     ILoggerFactory loggerFactory) : BackgroundService, ICommandDispatcher
 {
-    private readonly ModuleRunner _runner = new(workerApi, deviceApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
+    private readonly ModuleRunner _runner = new(workerApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
     private readonly ILogger _logger = loggerFactory.CreateLogger<WorkerScheduler>();
     private readonly TaskCompletionSource<IReadOnlyList<JobDefinitionDto>> _definitions = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -43,12 +41,6 @@ public sealed class WorkerScheduler(
 
         foreach (var module in modules)
         {
-            if (!module.IsSupported)
-            {
-                await ReportUnsupportedAsync(module, stoppingToken);
-                continue;
-            }
-
             var definition = definitions.FirstOrDefault(d => d.Key == module.Key);
             if (definition is null || !definition.Enabled)
             {
@@ -74,8 +66,7 @@ public sealed class WorkerScheduler(
         var definition = definitions.FirstOrDefault(d => d.Key == jobKey);
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        var rejection = module is null ? "Unknown job."
-            : !module.IsSupported ? "Not supported on this operating system."
+        var rejection = module is null ? "The job is not available on this device."
             : definition is null || !definition.Enabled || !definition.Triggers.HasFlag(JobTriggerType.OnCommand) ? "The job is disabled or cannot be run on command."
             : null;
 
@@ -111,18 +102,6 @@ public sealed class WorkerScheduler(
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-        }
-    }
-
-    private async Task ReportUnsupportedAsync(IWorkerModule module, CancellationToken ct)
-    {
-        try
-        {
-            await workerApi.ReportModuleStatusAsync(new ModuleStatusDto(module.Key, false, null, null, null), ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError(ex, "Could not report {Key} as unsupported.", module.Key);
         }
     }
 }

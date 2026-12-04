@@ -1,8 +1,8 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Restart.Windows.Restarting;
+using Mycelium.Worker.Modules.Machine.Windows.Restarting;
 using NSubstitute;
 
-namespace Mycelium.Worker.Modules.Restart.UnitTests.Windows;
+namespace Mycelium.Worker.Modules.Machine.UnitTests.Windows;
 
 public class WindowsDeviceRestarterTests
 {

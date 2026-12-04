@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.RemoteAccess.Abstractions.Access;
+namespace Mycelium.Worker.Modules.Access.Abstractions.Access;
 
 public sealed class ConnectionDetails
 {

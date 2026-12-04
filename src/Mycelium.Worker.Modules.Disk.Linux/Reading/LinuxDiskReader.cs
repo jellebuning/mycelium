@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Mycelium.Contracts.Dto.Device.Disks;
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.Disk.Abstractions.Reading;
+using Mycelium.Worker.Modules.Disks.Abstractions.Reading;
 
-namespace Mycelium.Worker.Modules.Disk.Linux.Reading;
+namespace Mycelium.Worker.Modules.Disks.Linux.Reading;
 
 public sealed class LinuxDiskReader(IProcessRunner processRunner) : IDiskReader
 {

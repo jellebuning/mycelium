@@ -1,7 +1,7 @@
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.SecurityScan.Abstractions.Scanning;
+using Mycelium.Worker.Modules.Security.Abstractions.Scanning;
 
-namespace Mycelium.Worker.Modules.SecurityScan.Windows.Scanning;
+namespace Mycelium.Worker.Modules.Security.Windows.Scanning;
 
 public class WinDefenderScanner : ISecurityScanner
 {

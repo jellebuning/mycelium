@@ -1,4 +1,4 @@
-namespace Mycelium.Worker.Modules.SecurityScan.Abstractions.Scanning;
+namespace Mycelium.Worker.Modules.Security.Abstractions.Scanning;
 
 /// <summary>Runs a security scan on the device. Only Windows has an implementation.</summary>
 public interface ISecurityScanner

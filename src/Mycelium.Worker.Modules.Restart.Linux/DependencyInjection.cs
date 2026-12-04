@@ -1,13 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
-using Mycelium.Worker.Modules.Restart.Abstractions.Restarting;
-using Mycelium.Worker.Modules.Restart.Linux.Restarting;
+using Mycelium.Worker.Abstractions.Modules;
+using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
+using Mycelium.Worker.Modules.Machine.Jobs;
+using Mycelium.Worker.Modules.Machine.Linux.Restarting;
 
-namespace Mycelium.Worker.Modules.Restart.Linux;
+namespace Mycelium.Worker.Modules.Machine.Linux;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddLinuxDeviceRestarter(this IServiceCollection services)
+    public static IServiceCollection AddLinuxRestart(this IServiceCollection services)
     {
+        services.AddSingleton<IWorkerModule, RestartJob>();
         services.AddSingleton<IDeviceRestarter, LinuxDeviceRestarter>();
         return services;
     }

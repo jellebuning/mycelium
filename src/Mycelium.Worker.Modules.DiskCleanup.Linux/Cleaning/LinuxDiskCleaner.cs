@@ -1,9 +1,9 @@
 using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Worker.Abstractions.Processes;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.Cleaning;
-using Mycelium.Worker.Modules.DiskCleanup.Abstractions.FileSystem;
+using Mycelium.Worker.Modules.Disks.Abstractions.Cleaning;
+using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
-namespace Mycelium.Worker.Modules.DiskCleanup.Linux.Cleaning;
+namespace Mycelium.Worker.Modules.Disks.Linux.Cleaning;
 
 public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner processRunner) : IDiskCleaner
 {
