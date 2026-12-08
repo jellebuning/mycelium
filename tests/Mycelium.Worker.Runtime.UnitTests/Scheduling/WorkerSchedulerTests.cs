@@ -112,22 +112,58 @@ internal sealed class WorkerSchedulerTests
         Assert.That(job.Runs, Is.EqualTo(1));
     }
 
-    [TestCase("unknown", JobTriggerType.OnCommand, true)]
-    [TestCase("restart", JobTriggerType.OnStartup, true)]
-    [TestCase("restart", JobTriggerType.OnCommand, false)]
-    public async Task Command_for_unknown_or_not_runnable_job_fails_the_run(string key, JobTriggerType triggers, bool enabled)
+    [Test]
+    public async Task Command_for_a_job_that_is_not_registered_fails_the_run()
+    {
+        var scheduler = Create([new FakeJob("restart")], Def("restart", JobKind.Job, JobTriggerType.OnCommand));
+
+        await scheduler.RunCommandAsync(9, "time-sync", CancellationToken.None);
+
+        await _workerApi.Received(1).ReportRunFailureAsync(
+            "time-sync",
+            Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed && e.Error!.Contains("not available")),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task Command_for_a_job_without_a_definition_fails_the_run()
     {
         var job = new FakeJob("restart");
-        var scheduler = Create([job], Def("restart", JobKind.Job, triggers, enabled: enabled));
+        var scheduler = Create([job]);
+
+        await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
+
+        Assert.That(job.Runs, Is.Zero);
+        await _workerApi.Received(1).ReportRunFailureAsync(
+            "restart", Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed), Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task Command_when_the_definitions_cannot_be_fetched_fails_the_run()
+    {
+        var job = new FakeJob("restart");
+        var scheduler = Create([job], Def("restart", JobKind.Job, JobTriggerType.OnCommand));
+        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ => throw new HttpRequestException());
+
+        await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
+
+        Assert.That(job.Runs, Is.Zero);
+        await _workerApi.Received(1).ReportRunFailureAsync(
+            "restart", Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed), Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task Command_uses_the_current_definitions_and_not_the_ones_from_startup()
+    {
+        var job = new FakeJob("restart");
+        var scheduler = Create([job]);
         await scheduler.StartAsync(CancellationToken.None);
         await scheduler.ExecuteTask!;
+        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns([Def("restart", JobKind.Job, JobTriggerType.OnCommand)]);
 
-        var runsBefore = job.Runs;
-        await scheduler.RunCommandAsync(9, key, CancellationToken.None);
+        await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
 
-        Assert.That(job.Runs, Is.EqualTo(runsBefore));
-        await _workerApi.Received(1).ReportRunFailureAsync(
-            key, Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed), Arg.Any<CancellationToken>());
+        Assert.That(job.Runs, Is.EqualTo(1));
     }
 
     /// <summary>Advances the fake clock in small steps, so it does not matter when the scheduler registers its timer.</summary>

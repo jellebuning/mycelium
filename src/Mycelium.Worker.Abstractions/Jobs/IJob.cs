@@ -1,11 +1,13 @@
-using Mycelium.Contracts.Results;
 using Mycelium.Worker.Abstractions.Modules;
 
 namespace Mycelium.Worker.Abstractions.Jobs;
 
-/// <summary>Work with a run: triggered on startup, on an interval or by a command, with a stored typed result.</summary>
+/// <summary>
+/// Does something on the device and returns its result. Implement <see cref="Job{TResult}"/> rather than this interface.
+/// The runtime decides when the job runs, applies the timeout and posts the result to <c>{Key}/result</c>.
+/// A failure is an exception.
+/// </summary>
 public interface IJob : IWorkerModule
 {
-    /// <summary>Runs the job and sends its typed result to the API. Returns the error when the run failed, otherwise null.</summary>
-    Task<Error?> ExecuteAsync(JobContext context, CancellationToken cancellationToken);
+    Task<object> RunAsync(CancellationToken cancellationToken);
 }

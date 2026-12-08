@@ -7,9 +7,7 @@ namespace Mycelium.Worker.Modules.Security.Collectors;
 /// <summary>Sends the security status of the device to the API.</summary>
 public sealed class SecurityInfoCollector(ISecurityInfoReader reader, IDeviceApiClient api) : ICollector
 {
-    public const string ModuleKey = "security-info";
-
-    public string Key => ModuleKey;
+    public string Key => "security-info";
 
     public async Task CollectAsync(CancellationToken cancellationToken)
     {

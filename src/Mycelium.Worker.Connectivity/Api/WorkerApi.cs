@@ -13,6 +13,9 @@ internal sealed class WorkerApi(IDeviceApiClient api) : IWorkerApi
     public Task ReportModuleStatusAsync(ModuleStatusDto status, CancellationToken cancellationToken) =>
         api.PutAsync($"modules/{status.Key}/status", status, cancellationToken);
 
+    public Task ReportRunResultAsync(string key, JobRunReportDto<object> report, CancellationToken cancellationToken) =>
+        api.PostAsync($"{key}/result", report, cancellationToken);
+
     public Task ReportRunFailureAsync(string key, JobRunEnvelopeDto envelope, CancellationToken cancellationToken) =>
         api.PostAsync($"jobs/{key}/failure", envelope, cancellationToken);
 }

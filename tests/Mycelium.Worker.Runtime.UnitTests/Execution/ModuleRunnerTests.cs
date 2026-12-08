@@ -1,9 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Mycelium.Contracts.Dto.Device.Jobs;
-using Mycelium.Contracts.Results;
-using Mycelium.Worker.Abstractions.Api;
-using Mycelium.Worker.Abstractions.Jobs;
+using Mycelium.Worker.Abstractions.Modules;
 using Mycelium.Worker.Runtime.Api;
 using Mycelium.Worker.Runtime.Execution;
 using Mycelium.Worker.Runtime.UnitTests.TestSupport;
@@ -16,15 +14,16 @@ internal sealed class ModuleRunnerTests
 {
     private IWorkerApi _workerApi = null!;
     private FakeTimeProvider _time = null!;
-    private ModuleRunner _runner = null!;
 
     [SetUp]
     public void SetUp()
     {
         _workerApi = Substitute.For<IWorkerApi>();
         _time = new FakeTimeProvider();
-        _runner = new ModuleRunner(_workerApi, _time, NullLogger<ModuleRunner>.Instance);
     }
+
+    private ModuleRunner Runner(params IWorkerModule[] modules) =>
+        new(modules, _workerApi, _time, NullLogger<ModuleRunner>.Instance);
 
     private static JobDefinitionDto Definition(string key, JobKind kind, int timeoutSeconds = 30) =>
         new(key, kind, JobTriggerType.OnCommand, null, timeoutSeconds, true);
@@ -34,7 +33,7 @@ internal sealed class ModuleRunnerTests
     {
         var collector = new FakeCollector("disk");
 
-        await _runner.RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
+        await Runner(collector).RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
 
         await _workerApi.Received(1).ReportModuleStatusAsync(
             Arg.Is<ModuleStatusDto>(s => s.Key == "disk" && s.Supported && s.LastSuccessAt != null && s.LastError == null),
@@ -46,7 +45,7 @@ internal sealed class ModuleRunnerTests
     {
         var collector = new FakeCollector("disk") { OnCollect = _ => throw new InvalidOperationException("boom") };
 
-        await _runner.RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
+        await Runner(collector).RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
 
         await _workerApi.Received(1).ReportModuleStatusAsync(
             Arg.Is<ModuleStatusDto>(s => s.LastError == "boom" && s.LastErrorAt != null),
@@ -54,12 +53,17 @@ internal sealed class ModuleRunnerTests
     }
 
     [Test]
-    public async Task Job_that_reports_its_own_result_sends_nothing_more()
+    public async Task Job_result_is_posted_with_the_run_id_and_timing()
     {
-        var job = new FakeJob("restart") { OnRun = _ => Task.FromResult<Error?>(null) };
+        var result = new RestartResultDto();
+        var job = new FakeJob("restart") { OnRun = _ => Task.FromResult<object>(result) };
 
-        await _runner.RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
+        await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
+        await _workerApi.Received(1).ReportRunResultAsync(
+            "restart",
+            Arg.Is<JobRunReportDto<object>>(r => r.RunId == 5 && ReferenceEquals(r.Result, result) && r.CompletedAt >= r.StartedAt),
+            Arg.Any<CancellationToken>());
         await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
     }
 
@@ -68,12 +72,13 @@ internal sealed class ModuleRunnerTests
     {
         var job = new FakeJob("restart") { OnRun = _ => throw new InvalidOperationException("nope") };
 
-        await _runner.RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
+        await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
         await _workerApi.Received(1).ReportRunFailureAsync(
             "restart",
             Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 5 && e.Status == JobRunStatus.Failed && e.Error == "nope"),
             Arg.Any<CancellationToken>());
+        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunResultAsync(default!, default!, default);
     }
 
     [Test]
@@ -84,11 +89,11 @@ internal sealed class ModuleRunnerTests
             OnRun = async ct =>
             {
                 await Task.Delay(Timeout.Infinite, ct);
-                return null;
+                return new RestartResultDto();
             }
         };
 
-        var run = _runner.RunAsync(job, Definition("disk-cleanup", JobKind.Job, timeoutSeconds: 10), 7, CancellationToken.None);
+        var run = Runner(job).RunAsync(job, Definition("disk-cleanup", JobKind.Job, timeoutSeconds: 10), 7, CancellationToken.None);
         _time.Advance(TimeSpan.FromSeconds(11));
         await run;
 
@@ -99,31 +104,54 @@ internal sealed class ModuleRunnerTests
     }
 
     [Test]
-    public async Task Overlapping_command_run_is_rejected_while_one_is_active()
+    public async Task Overlapping_runs_of_the_same_module_are_serialized()
     {
         var release = new TaskCompletionSource();
-        var job = new FakeJob("disk-cleanup") { OnRun = async _ => { await release.Task; return null; } };
+        var running = 0;
+        var maxRunning = 0;
+        var job = new FakeJob("disk-cleanup")
+        {
+            OnRun = async _ =>
+            {
+                maxRunning = Math.Max(maxRunning, Interlocked.Increment(ref running));
+                await release.Task;
+                Interlocked.Decrement(ref running);
+                return new RestartResultDto();
+            }
+        };
         var definition = Definition("disk-cleanup", JobKind.Job);
+        var runner = Runner(job);
 
-        var first = _runner.RunAsync(job, definition, 1, CancellationToken.None);
-        await _runner.RunAsync(job, definition, 2, CancellationToken.None);
+        var first = runner.RunAsync(job, definition, 1, CancellationToken.None);
+        var second = runner.RunAsync(job, definition, 2, CancellationToken.None);
+        await Task.Delay(50);
         release.SetResult();
-        await first;
+        await Task.WhenAll(first, second);
+
+        Assert.That(job.Runs, Is.EqualTo(2));
+        Assert.That(maxRunning, Is.EqualTo(1));
+    }
+
+    [TestCase(typeof(HttpRequestException))]
+    [TestCase(typeof(TaskCanceledException))]
+    public async Task A_report_that_cannot_be_sent_is_logged_and_neither_thrown_nor_turned_into_a_failure(Type exception)
+    {
+        _workerApi.ReportRunResultAsync(default!, default!, default).ReturnsForAnyArgs(Task.FromException((Exception)Activator.CreateInstance(exception)!));
+        var job = new FakeJob("restart");
+
+        await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
         Assert.That(job.Runs, Is.EqualTo(1));
-        await _workerApi.Received(1).ReportRunFailureAsync(
-            "disk-cleanup",
-            Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 2 && e.Status == JobRunStatus.Failed),
-            Arg.Any<CancellationToken>());
+        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
     }
 
     [Test]
     public async Task Cancellation_of_the_worker_reports_nothing()
     {
         using var cts = new CancellationTokenSource();
-        var job = new FakeJob("restart") { OnRun = async ct => { await cts.CancelAsync(); ct.ThrowIfCancellationRequested(); return null; } };
+        var job = new FakeJob("restart") { OnRun = async ct => { await cts.CancelAsync(); ct.ThrowIfCancellationRequested(); return new RestartResultDto(); } };
 
-        await _runner.RunAsync(job, Definition("restart", JobKind.Job), 3, cts.Token);
+        await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 3, cts.Token);
 
         await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
     }

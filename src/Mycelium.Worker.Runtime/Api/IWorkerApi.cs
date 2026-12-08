@@ -9,6 +9,9 @@ public interface IWorkerApi
 
     Task ReportModuleStatusAsync(ModuleStatusDto status, CancellationToken cancellationToken);
 
-    /// <summary>Reports a run that ended without the job sending its own typed result (failed, timed out).</summary>
+    /// <summary>Sends the typed result of a job run to <c>{key}/result</c>. The result is typed as <c>object</c> so its runtime type is serialized.</summary>
+    Task ReportRunResultAsync(string key, JobRunReportDto<object> report, CancellationToken cancellationToken);
+
+    /// <summary>Reports a run that ended without a result (failed, timed out).</summary>
     Task ReportRunFailureAsync(string key, JobRunEnvelopeDto envelope, CancellationToken cancellationToken);
 }

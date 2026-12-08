@@ -17,7 +17,6 @@ public class WorkerModulesTests
         var services = new ServiceCollection();
         services.AddSingleton(Substitute.For<IProcessRunner>());
         services.AddSingleton(Substitute.For<IDeviceApiClient>());
-        services.AddSingleton(TimeProvider.System);
         services.AddWorkerModules();
 
         // Validating on build proves the composition has no missing registrations on this OS.

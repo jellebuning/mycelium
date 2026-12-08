@@ -6,112 +6,71 @@ using Mycelium.Worker.Runtime.Api;
 
 namespace Mycelium.Worker.Runtime.Execution;
 
-/// <summary>Runs a single module once: no overlap per key, a timeout, failure isolation and reporting.</summary>
+/// <summary>Runs a module once, with a timeout, and reports the outcome. Runs of the same module never overlap: a second one waits.</summary>
 internal sealed class ModuleRunner(
-    IWorkerApi workerApi,
-    TimeProvider timeProvider,
+    IEnumerable<IWorkerModule> modules,
+    IWorkerApi api,
+    TimeProvider time,
     ILogger<ModuleRunner> logger)
 {
-    private readonly Dictionary<string, SemaphoreSlim> _locks = [];
+    private readonly Dictionary<string, SemaphoreSlim> _gates = modules.ToDictionary(module => module.Key, _ => new SemaphoreSlim(1, 1));
 
     public async Task RunAsync(IWorkerModule module, JobDefinitionDto definition, int? runId, CancellationToken stoppingToken)
     {
-        var gate = GetLock(module.Key);
-        if (!await gate.WaitAsync(0, CancellationToken.None))
-        {
-            logger.LogInformation("Skipping {Key}: a run is already active.", module.Key);
-            if (runId is not null)
-            {
-                var now = timeProvider.GetUtcNow().UtcDateTime;
-                await ReportFailureAsync(module.Key, runId, JobRunStatus.Failed, now, "A run of this job is already active.", stoppingToken);
-            }
-
-            return;
-        }
-
-        var startedAt = timeProvider.GetUtcNow().UtcDateTime;
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Max(1, definition.TimeoutSeconds)), timeProvider);
+        await _gates[module.Key].WaitAsync(stoppingToken);
+        var startedAt = time.GetUtcNow().UtcDateTime;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Max(1, definition.TimeoutSeconds)), time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, timeout.Token);
 
         try
         {
-            switch (module)
+            object? result = null;
+            if (module is ICollector collector)
             {
-                case ICollector collector:
-                    await collector.CollectAsync(linked.Token);
-                    await ReportStatusAsync(module.Key, success: true, error: null, stoppingToken);
-                    break;
-
-                case IJob job:
-                    var error = await job.ExecuteAsync(new JobContext(runId, startedAt), linked.Token);
-                    if (error is not null)
-                    {
-                        await ReportFailureAsync(module.Key, runId, JobRunStatus.Failed, startedAt, error.Description, stoppingToken);
-                    }
-
-                    break;
+                await collector.CollectAsync(linked.Token);
             }
+            else if (module is IJob job)
+            {
+                result = await job.RunAsync(linked.Token);
+            }
+
+            await ReportAsync(module, runId, startedAt, JobRunStatus.Succeeded, result, error: null, stoppingToken);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
             // The worker is stopping; the API sweep fails runs interrupted this way.
         }
-        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-        {
-            logger.LogWarning("{Key} timed out after {Seconds}s.", module.Key, definition.TimeoutSeconds);
-            await FailAsync(module, runId, JobRunStatus.TimedOut, startedAt, "The job exceeded its timeout.", stoppingToken);
-        }
         catch (Exception ex)
         {
-            logger.LogError(ex, "{Key} failed.", module.Key);
-            await FailAsync(module, runId, JobRunStatus.Failed, startedAt, ex.Message, stoppingToken);
+            var timedOut = ex is OperationCanceledException && timeout.IsCancellationRequested;
+            logger.LogError(ex, "{Key} {Outcome}.", module.Key, timedOut ? "timed out" : "failed");
+            await ReportAsync(module, runId, startedAt, timedOut ? JobRunStatus.TimedOut : JobRunStatus.Failed, result: null,
+                timedOut ? "The job exceeded its timeout." : ex.Message, stoppingToken);
         }
         finally
         {
-            gate.Release();
+            _gates[module.Key].Release();
         }
     }
 
-    private Task FailAsync(IWorkerModule module, int? runId, JobRunStatus status, DateTime startedAt, string error, CancellationToken ct) =>
-        module is ICollector
-            ? ReportStatusAsync(module.Key, success: false, error, ct)
-            : ReportFailureAsync(module.Key, runId, status, startedAt, error, ct);
-
-    private async Task ReportStatusAsync(string key, bool success, string? error, CancellationToken ct)
+    /// <summary>Collectors report a module status, jobs their result or failure. A report that cannot be sent is logged, never thrown.</summary>
+    private async Task ReportAsync(IWorkerModule module, int? runId, DateTime startedAt, JobRunStatus status, object? result, string? error, CancellationToken ct)
     {
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var status = new ModuleStatusDto(key, true, success ? now : null, success ? null : now, error);
-        await SafeAsync(() => workerApi.ReportModuleStatusAsync(status, ct), key);
-    }
+        var now = time.GetUtcNow().UtcDateTime;
+        var succeeded = status == JobRunStatus.Succeeded;
 
-    private async Task ReportFailureAsync(string key, int? runId, JobRunStatus status, DateTime startedAt, string? error, CancellationToken ct)
-    {
-        var envelope = new JobRunEnvelopeDto(runId, status, startedAt, timeProvider.GetUtcNow().UtcDateTime, error);
-        await SafeAsync(() => workerApi.ReportRunFailureAsync(key, envelope, ct), key);
-    }
-
-    private async Task SafeAsync(Func<Task> report, string key)
-    {
         try
         {
-            await report();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Could not report the outcome of {Key} to the API.", key);
-        }
-    }
-
-    private SemaphoreSlim GetLock(string key)
-    {
-        lock (_locks)
-        {
-            if (!_locks.TryGetValue(key, out var gate))
+            await (module switch
             {
-                _locks[key] = gate = new SemaphoreSlim(1, 1);
-            }
-
-            return gate;
+                ICollector => api.ReportModuleStatusAsync(new ModuleStatusDto(module.Key, true, succeeded ? now : null, succeeded ? null : now, error), ct),
+                _ when result is not null => api.ReportRunResultAsync(module.Key, new JobRunReportDto<object>(runId, startedAt, now, result), ct),
+                _ => api.ReportRunFailureAsync(module.Key, new JobRunEnvelopeDto(runId, status, startedAt, now, error), ct)
+            });
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Could not report the outcome of {Key} to the API.", module.Key);
         }
     }
 }

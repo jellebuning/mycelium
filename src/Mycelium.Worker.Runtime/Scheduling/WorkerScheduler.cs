@@ -1,3 +1,4 @@
+using Cronos;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Mycelium.Contracts.Dto.Device.Jobs;
@@ -8,7 +9,7 @@ using Mycelium.Worker.Runtime.Execution;
 namespace Mycelium.Worker.Runtime.Scheduling;
 
 /// <summary>
-/// One trigger model for everything: fetch the definitions, run what is enabled on startup, on its interval
+/// One trigger model for everything: fetch the definitions, run what is enabled on startup, on its cron schedule
 /// or on command. Only registered modules run; a module without an implementation for this OS is simply not registered.
 /// </summary>
 public sealed class WorkerScheduler(
@@ -17,9 +18,8 @@ public sealed class WorkerScheduler(
     TimeProvider timeProvider,
     ILoggerFactory loggerFactory) : BackgroundService, ICommandDispatcher
 {
-    private readonly ModuleRunner _runner = new(workerApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
+    private readonly ModuleRunner _runner = new(modules, workerApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
     private readonly ILogger _logger = loggerFactory.CreateLogger<WorkerScheduler>();
-    private readonly TaskCompletionSource<IReadOnlyList<JobDefinitionDto>> _definitions = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -32,13 +32,10 @@ public sealed class WorkerScheduler(
         {
             // Offline start is deferred work: without definitions nothing runs.
             _logger.LogError(ex, "Could not fetch job definitions; nothing will run.");
-            _definitions.TrySetResult([]);
             return;
         }
 
-        _definitions.TrySetResult(definitions);
         var tasks = new List<Task>();
-
         foreach (var module in modules)
         {
             var definition = definitions.FirstOrDefault(d => d.Key == module.Key);
@@ -47,13 +44,13 @@ public sealed class WorkerScheduler(
                 continue;
             }
 
-            if (definition.Triggers.HasFlag(JobTriggerType.Scheduled) && !CronSchedule.TryParse(definition.Cron, out _))
+            CronExpression? cron = null;
+            if (definition.Triggers.HasFlag(JobTriggerType.Scheduled) && !TryParseCron(definition.Cron, out cron))
             {
                 _logger.LogError("{Key} has an invalid cron expression '{Cron}'; the schedule is ignored.", module.Key, definition.Cron);
-                definition = definition with { Triggers = definition.Triggers & ~JobTriggerType.Scheduled };
             }
 
-            tasks.Add(RunModuleLoopAsync(module, definition, stoppingToken));
+            tasks.Add(RunModuleLoopAsync(module, definition, cron, stoppingToken));
         }
 
         await Task.WhenAll(tasks);
@@ -61,25 +58,37 @@ public sealed class WorkerScheduler(
 
     public async Task RunCommandAsync(int runId, string jobKey, CancellationToken cancellationToken)
     {
-        var definitions = await _definitions.Task.WaitAsync(cancellationToken);
+        // The API already checked that the job is enabled for commands; here only the device side can fail.
         var module = modules.FirstOrDefault(m => m.Key == jobKey);
-        var definition = definitions.FirstOrDefault(d => d.Key == jobKey);
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var (definition, error) = module is null
+            ? (null, "The job is not available on this device.")
+            : await FindDefinitionAsync(jobKey, cancellationToken);
 
-        var rejection = module is null ? "The job is not available on this device."
-            : definition is null || !definition.Enabled || !definition.Triggers.HasFlag(JobTriggerType.OnCommand) ? "The job is disabled or cannot be run on command."
-            : null;
-
-        if (rejection is not null)
+        if (module is null || definition is null)
         {
-            await workerApi.ReportRunFailureAsync(jobKey, new JobRunEnvelopeDto(runId, JobRunStatus.Failed, now, now, rejection), cancellationToken);
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+            await workerApi.ReportRunFailureAsync(jobKey, new JobRunEnvelopeDto(runId, JobRunStatus.Failed, now, now, error), cancellationToken);
             return;
         }
 
-        await _runner.RunAsync(module!, definition!, runId, cancellationToken);
+        await _runner.RunAsync(module, definition, runId, cancellationToken);
     }
 
-    private async Task RunModuleLoopAsync(IWorkerModule module, JobDefinitionDto definition, CancellationToken ct)
+    private async Task<(JobDefinitionDto? Definition, string? Error)> FindDefinitionAsync(string jobKey, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var definition = (await workerApi.GetDefinitionsAsync(cancellationToken)).FirstOrDefault(d => d.Key == jobKey);
+            return (definition, definition is null ? "The job has no definition." : null);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Could not fetch the definition of {Key}.", jobKey);
+            return (null, "The job definition could not be fetched.");
+        }
+    }
+
+    private async Task RunModuleLoopAsync(IWorkerModule module, JobDefinitionDto definition, CronExpression? cron, CancellationToken ct)
     {
         try
         {
@@ -88,20 +97,27 @@ public sealed class WorkerScheduler(
                 await _runner.RunAsync(module, definition, runId: null, ct);
             }
 
-            if (!definition.Triggers.HasFlag(JobTriggerType.Scheduled))
+            while (cron is not null && !ct.IsCancellationRequested)
             {
-                return;
-            }
+                // Cron is evaluated in the local time zone of the device.
+                var now = timeProvider.GetUtcNow();
+                if (cron.GetNextOccurrence(now, timeProvider.LocalTimeZone) is not { } next)
+                {
+                    return;
+                }
 
-            CronSchedule.TryParse(definition.Cron, out var schedule);
-            while (!ct.IsCancellationRequested && schedule!.NextDelay(timeProvider) is { } delay)
-            {
-                await Task.Delay(delay, timeProvider, ct);
+                await Task.Delay(next - now, timeProvider, ct);
                 await _runner.RunAsync(module, definition, runId: null, ct);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
         }
+    }
+
+    private static bool TryParseCron(string? cron, out CronExpression? expression)
+    {
+        expression = null;
+        return !string.IsNullOrWhiteSpace(cron) && CronExpression.TryParse(cron, CronFormat.Standard, out expression);
     }
 }
