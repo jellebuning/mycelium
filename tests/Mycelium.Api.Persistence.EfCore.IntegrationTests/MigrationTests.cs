@@ -43,4 +43,41 @@ public class MigrationTests
 
         await Assert.DoesNotThrowAsync(() => context.Database.MigrateAsync());
     }
+
+    [Test]
+    public async Task DeviceOwnsInformationAndSecurity_KeepsTheLinksOfExistingRowsAndDropsOrphans()
+    {
+        await using var database = await MigratedDatabase.CreateAsync("20261203181052_AddSimpleJobRuns");
+        await using var context = database.CreateContext();
+
+        // The rows are created in a different order than the devices, so a wrong link shows.
+        await context.Database.ExecuteSqlRawAsync("""
+            INSERT INTO Organisations (Hash) VALUES (NEWID());
+            DECLARE @org int = SCOPE_IDENTITY();
+
+            INSERT INTO DeviceInformation (OsName) VALUES ('Orphan'), ('WinB'), ('WinA');
+            INSERT INTO DeviceSecurities (AntispywareEnabled, AntivirusEnabled, DomainFirewallEnabled, IsVirtualMachine, NisEnabled,
+                PrivateFirewallEnabled, PublicFirewallEnabled, RealTimeProtectionEnabled, TamperProtectionEnabled)
+            VALUES (0, 0, 0, 0, 1, 0, 0, 0, 0), (0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0, 0, 0);
+
+            DECLARE @infoB int = (SELECT Id FROM DeviceInformation WHERE OsName = 'WinB');
+            DECLARE @infoA int = (SELECT Id FROM DeviceInformation WHERE OsName = 'WinA');
+            DECLARE @secB int = (SELECT MIN(Id) + 1 FROM DeviceSecurities);
+            DECLARE @secA int = (SELECT MIN(Id) + 2 FROM DeviceSecurities);
+            INSERT INTO Devices (CreatedOn, LastActive, Name, OrganisationId, DeviceInformationId, DeviceSecurityId)
+            VALUES (SYSUTCDATETIME(), SYSUTCDATETIME(), 'A', @org, @infoA, @secA),
+                   (SYSUTCDATETIME(), SYSUTCDATETIME(), 'B', @org, @infoB, @secB);
+            """);
+
+        await context.Database.MigrateAsync();
+
+        var devices = await context.Devices.Include(device => device.DeviceInformation).Include(device => device.DeviceSecurity)
+            .ToDictionaryAsync(device => device.Name);
+        Assert.That(devices["A"].DeviceInformation.OsName, Is.EqualTo("WinA"));
+        Assert.That(devices["A"].DeviceSecurity.AntivirusEnabled, Is.True);
+        Assert.That(devices["B"].DeviceInformation.OsName, Is.EqualTo("WinB"));
+        Assert.That(devices["B"].DeviceSecurity.AntivirusEnabled, Is.False);
+        Assert.That(await context.DeviceInformation.CountAsync(), Is.EqualTo(2), "The row no device used is removed.");
+        Assert.That(await context.DeviceSecurities.CountAsync(), Is.EqualTo(2), "The row no device used is removed.");
+    }
 }

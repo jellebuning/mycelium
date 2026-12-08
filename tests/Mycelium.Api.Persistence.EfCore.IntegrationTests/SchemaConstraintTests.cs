@@ -43,7 +43,7 @@ public class SchemaConstraintTests
     public async Task TearDown() => await database.DisposeAsync();
 
     [Test]
-    public async Task DeletingADeviceInTheDatabase_CascadesToItsDisksSoftwareAndCleanupRuns()
+    public async Task DeletingADeviceInTheDatabase_CascadesToItsInformationSecurityDisksSoftwareAndCleanupRuns()
     {
         await using (var context = database.CreateContext())
         {
@@ -51,6 +51,8 @@ public class SchemaConstraintTests
         }
 
         await using var verify = database.CreateContext();
+        Assert.That(await verify.DeviceInformation.CountAsync(), Is.Zero);
+        Assert.That(await verify.DeviceSecurities.CountAsync(), Is.Zero);
         Assert.That(await verify.DeviceDisks.CountAsync(), Is.Zero);
         Assert.That(await verify.DeviceSoftware.CountAsync(), Is.Zero);
         Assert.That(await verify.DiskCleanupRuns.CountAsync(), Is.Zero);

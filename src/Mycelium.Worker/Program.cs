@@ -10,12 +10,14 @@ try
     SerilogExtensions.ConfigureLogging();
     Log.Warning("Starting service");
 
-    if (args.Length == 0 || !Guid.TryParse(args[0], out var organisationHash))
+    var builder = Host.CreateApplicationBuilder(args);
+
+    // The first argument, or the OrganisationHash setting where arguments cannot be passed (a debugger-launched container).
+    if (!Guid.TryParse(args.FirstOrDefault() ?? builder.Configuration["OrganisationHash"], out var organisationHash))
     {
-        throw new ArgumentException("The first argument must be the organisation hash (a GUID).");
+        throw new ArgumentException("The first argument or the OrganisationHash setting must be the organisation hash (a GUID).");
     }
 
-    var builder = Host.CreateApplicationBuilder(args);
     builder.Services.AddSerilog();
     builder.Services.AddWindowsService();
     builder.Services.AddSystemd();

@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Mycelium.Api.Persistence.EfCore.IntegrationTests;
 
@@ -9,7 +11,8 @@ internal sealed class MigratedDatabase : IAsyncDisposable
 
     private MigratedDatabase(string connectionString) => this.connectionString = connectionString;
 
-    public static async Task<MigratedDatabase> CreateAsync()
+    /// <summary>Creates a database migrated to <paramref name="targetMigration"/>, or to the latest migration.</summary>
+    public static async Task<MigratedDatabase> CreateAsync(string? targetMigration = null)
     {
         var builder = new SqlConnectionStringBuilder(SqlServerContainerFixture.ConnectionString)
         {
@@ -18,7 +21,7 @@ internal sealed class MigratedDatabase : IAsyncDisposable
 
         var database = new MigratedDatabase(builder.ConnectionString);
         await using var context = database.CreateContext();
-        await context.Database.MigrateAsync();
+        await context.GetService<IMigrator>().MigrateAsync(targetMigration);
 
         return database;
     }

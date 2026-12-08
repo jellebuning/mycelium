@@ -71,3 +71,11 @@ Unchanged by the rewrite: a minimum file age, never following symlinks or juncti
 - Remote access does not stop AnyDesk again after the session (the old worker did not either); the connection id is stored on the run but there is no endpoint to read run history for it yet.
 - The security scan keeps the old Defender semantics (exit code 2 counts as completed and the process wait is limited to 2.5 seconds); revisit when the job gets a real result.
 - Restart now actually schedules a restart (`shutdown /r /t 10` on Windows, `shutdown -r +1` on Linux); the old module was a no-op.
+
+## Debugging
+
+Two ways, because the worker is a per-OS program:
+
+- **Docker (Linux modules, same image as production).** In Visual Studio start the `Docker Compose` profile of `docker/docker-compose.dcproj`: it starts the database, the API and the worker, and attaches the debugger to the API and the worker. Without Visual Studio: `docker compose -f docker/docker-compose.debug.yml up -d --build`. A one-shot `seed` service creates a development organisation once the API has migrated the database, and the worker registers with it, so nothing needs to be set up. The seed lives in the dev compose file only, so production has no seeding code and no fixed hash. The hash is set once, at the top of `docker/docker-compose.debug.yml`. The database is not persisted, so each start of the stack seeds the organisation and registers the worker again. The container is Linux, so only the Linux modules (disks, restart) run.
+- **Host (Windows modules).** Run the `Mycelium.Worker` launch profile and put your organisation hash in its `commandLineArgs`. The API address comes from `appsettings.json` (`ConnectionStrings:Api`).
+

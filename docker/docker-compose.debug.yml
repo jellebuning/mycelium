@@ -1,0 +1,86 @@
+# Database + Api + Worker in Docker, for debugging from Visual Studio (profile "Docker Compose" of docker-compose.dcproj).
+#
+# A seed service creates the development organisation once the Api has migrated the database; the worker registers with it.
+# The container is Linux, so only the Linux modules run. Run the Mycelium.Worker project profile for the Windows modules.
+name: mycelium
+
+# The development organisation: the seed service creates it and the worker registers with it.
+x-organisation-hash: &organisation_hash "3E9511B0-ED4F-43E5-B34F-782A50186C99"
+
+services:
+  mycelium.api:
+    container_name: "mycelium.api"
+    image: mycelium-api
+    networks:
+      - mycelium_network
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Api/Dockerfile
+    ports:
+      - "7000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development" # "Development" | "Production" | "Staging"
+      ConnectionStrings__Database: "Server=tcp:db;Database=master;User=sa;Password=3I+J4qEi#%+kLkpD5Qn;TrustServerCertificate=True"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mycelium.worker:
+    container_name: "mycelium.worker"
+    image: mycelium-worker
+    networks:
+      - mycelium_network
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Worker/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: "Development"
+      # A setting and not an argument, because the Visual Studio debugger starts the worker itself. Seeded by the seed service.
+      OrganisationHash: *organisation_hash
+      ConnectionStrings__Api: "http://mycelium.api:8080"
+    # No wait for the seed: Visual Studio only starts the API (and this worker) after "compose up" returns, so a wait
+    # here would deadlock. The worker retries its registration until the seed has created the organisation.
+    depends_on:
+      - mycelium.api
+
+  # Development only: creates the organisation the worker registers with, once the API has migrated the database.
+  # It lives here and not in the API, so production has no seeding code and no fixed hash.
+  seed:
+    container_name: "mycelium.seed"
+    image: "mcr.microsoft.com/mssql/server:2019-latest"
+    networks:
+      - mycelium_network
+    restart: "no"
+    environment:
+      SQLCMDSERVER: "db"
+      SQLCMDUSER: "sa"
+      SQLCMDPASSWORD: "3I+J4qEi#%+kLkpD5Qn"
+      SQLCMDDBNAME: "master"
+      ORGANISATION_HASH: *organisation_hash
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-i", "/seed.sql"]
+    volumes:
+      - ./seed.sql:/seed.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: "mcr.microsoft.com/mssql/server:2019-latest"
+    environment:
+      SA_PASSWORD: "3I+J4qEi#%+kLkpD5Qn"
+      ACCEPT_EULA: "Y"
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$SA_PASSWORD" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    container_name: "mycelium.db"
+    networks:
+      - mycelium_network
+    ports:
+      - "1433:1433"
+
+networks:
+  mycelium_network:
+    driver: bridge

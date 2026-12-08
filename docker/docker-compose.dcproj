@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.Docker.Sdk">
+  <PropertyGroup Label="Globals">
+    <ProjectVersion>2.1</ProjectVersion>
+    <DockerTargetOS>Linux</DockerTargetOS>
+    <ProjectGuid>7d1c5a3e-4b8f-4e0a-9a52-3c6f1b2d8e41</ProjectGuid>
+    <DockerServiceName>mycelium.worker</DockerServiceName>
+    <DockerLaunchAction>None</DockerLaunchAction>
+    <DockerComposeBaseFilePath>docker-compose.debug</DockerComposeBaseFilePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="docker-compose.debug.yml" />
+    <None Include="seed.sql" />
+  </ItemGroup>
+</Project>

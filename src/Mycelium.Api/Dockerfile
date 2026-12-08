@@ -13,6 +13,7 @@ COPY ["src/Mycelium.Api.Authentication/Mycelium.Api.Authentication.csproj", "src
 COPY ["src/Mycelium.Api.Endpoints.Abstractions/Mycelium.Api.Endpoints.Abstractions.csproj", "src/Mycelium.Api.Endpoints.Abstractions/"]
 COPY ["src/Mycelium.Api.Endpoints/Mycelium.Api.Endpoints.csproj", "src/Mycelium.Api.Endpoints/"]
 COPY ["src/Mycelium.Api.Features.Devices/Mycelium.Api.Features.Devices.csproj", "src/Mycelium.Api.Features.Devices/"]
+COPY ["src/Mycelium.Api.Features.Jobs/Mycelium.Api.Features.Jobs.csproj", "src/Mycelium.Api.Features.Jobs/"]
 COPY ["src/Mycelium.Api.Persistence/Mycelium.Api.Persistence.csproj", "src/Mycelium.Api.Persistence/"]
 COPY ["src/Mycelium.Api.Persistence.Abstractions/Mycelium.Api.Persistence.Abstractions.csproj", "src/Mycelium.Api.Persistence.Abstractions/"]
 COPY ["src/Mycelium.Api.Persistence.EfCore/Mycelium.Api.Persistence.EfCore.csproj", "src/Mycelium.Api.Persistence.EfCore/"]
