@@ -1,13 +1,11 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Connectivity.Api;
 using Mycelium.Worker.Connectivity.Authentication;
 using Mycelium.Worker.Connectivity.Commands;
 using Mycelium.Worker.Connectivity.Configuration;
 using Mycelium.Worker.Connectivity.Heartbeat;
-using Mycelium.Worker.Runtime.Api;
 
 namespace Mycelium.Worker.Connectivity;
 
@@ -15,23 +13,25 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddWorkerConnectivity(this IServiceCollection services, ConnectivityOptions options)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(options);
         services.AddSingleton<CredentialStore>();
         services.AddSingleton<DeviceSession>();
         services.AddTransient<AuthenticationDelegatingHandler>();
 
-        services.AddHttpClient(DeviceSession.AnonymousClientName, client => Configure(client, options));
-        // Created per request, after registration, so the base address can contain the device id.
-        services.AddHttpClient(DeviceApiClient.HttpClientName, (provider, client) =>
-            {
-                Configure(client, options);
-                client.BaseAddress = new Uri(options.ApiBaseAddress, $"api/v1/devices/{provider.GetRequiredService<DeviceSession>().DeviceId}/");
-            })
-            .AddHttpMessageHandler<AuthenticationDelegatingHandler>();
+        services.AddSingleton<IDeviceIdentity>(provider => provider.GetRequiredService<DeviceSession>());
 
-        services.AddSingleton<IDeviceApiClient, DeviceApiClient>();
-        services.AddSingleton<IWorkerApi, WorkerApi>();
+        // Every HttpClient from the factory talks to the device API. The handler only sends the token to that host.
+        services.ConfigureHttpClientDefaults(builder => builder
+            .ConfigureHttpClient(client =>
+            {
+                client.BaseAddress = new Uri(options.ApiBaseAddress, "api/v1/devices/");
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            })
+            .ConfigurePrimaryHttpMessageHandler(CreatePrimaryHandler)
+            .AddHttpMessageHandler<AuthenticationDelegatingHandler>());
+
+        services.AddHttpClient<DeviceRegistrationClient>();
+        services.AddHttpClient<DeviceActivityClient>();
 
         // Registration must start first: everything below relies on the device credentials.
         services.AddHostedService<DeviceRegistrationService>();
@@ -40,9 +40,6 @@ public static class DependencyInjection
         return services;
     }
 
-    private static void Configure(HttpClient client, ConnectivityOptions options)
-    {
-        client.BaseAddress = options.ApiBaseAddress;
-        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-    }
+    // The typed clients are held by singletons for the life of the worker, so connections are recycled to pick up DNS changes.
+    private static SocketsHttpHandler CreatePrimaryHandler() => new() { PooledConnectionLifetime = TimeSpan.FromMinutes(2) };
 }

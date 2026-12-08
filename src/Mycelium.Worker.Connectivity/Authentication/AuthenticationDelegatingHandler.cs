@@ -6,12 +6,18 @@ using Mycelium.Worker.Connectivity.Configuration;
 
 namespace Mycelium.Worker.Connectivity.Authentication;
 
-/// <summary>Adds the bearer token and refreshes it once on an "Expired JWT" 401. Ported unchanged.</summary>
-internal sealed class AuthenticationDelegatingHandler(DeviceSession session, CredentialStore credentials, ConnectivityOptions options) : DelegatingHandler
+/// <summary>Adds the bearer token to calls to the API and refreshes it once on an "Expired JWT" 401.</summary>
+internal sealed class AuthenticationDelegatingHandler(CredentialStore credentials, ConnectivityOptions options) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        // Nothing to add before the device is registered, and the token never leaves the API.
+        if (credentials.Current is not { } current || request.RequestUri?.Host != options.ApiBaseAddress.Host)
+        {
+            return await base.SendAsync(request, cancellationToken);
+        }
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", current.AccessToken);
 
         var response = await base.SendAsync(request, cancellationToken);
         if (response.StatusCode != HttpStatusCode.Unauthorized)

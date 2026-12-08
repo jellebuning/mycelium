@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Modules;
+using Mycelium.Worker.Abstractions.Retry;
 using Mycelium.Worker.Runtime.Api;
 using Mycelium.Worker.Runtime.Execution;
 
@@ -14,11 +15,13 @@ namespace Mycelium.Worker.Runtime.Scheduling;
 /// </summary>
 public sealed class WorkerScheduler(
     IEnumerable<IWorkerModule> modules,
-    IWorkerApi workerApi,
+    IJobDefinitionsApi definitionsApi,
+    IModuleStatusApi moduleStatusApi,
+    IJobRunsApi jobRunsApi,
     TimeProvider timeProvider,
     ILoggerFactory loggerFactory) : BackgroundService, ICommandDispatcher
 {
-    private readonly ModuleRunner _runner = new(modules, workerApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
+    private readonly ModuleRunner _runner = new(modules, moduleStatusApi, jobRunsApi, timeProvider, loggerFactory.CreateLogger<ModuleRunner>());
     private readonly ILogger _logger = loggerFactory.CreateLogger<WorkerScheduler>();
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -26,12 +29,10 @@ public sealed class WorkerScheduler(
         IReadOnlyList<JobDefinitionDto> definitions;
         try
         {
-            definitions = await workerApi.GetDefinitionsAsync(stoppingToken);
+            definitions = await FetchDefinitionsAsync(stoppingToken);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Offline start is deferred work: without definitions nothing runs.
-            _logger.LogError(ex, "Could not fetch job definitions; nothing will run.");
             return;
         }
 
@@ -56,6 +57,27 @@ public sealed class WorkerScheduler(
         await Task.WhenAll(tasks);
     }
 
+    /// <summary>Retries until the API answers, because nothing can run without definitions: 1 second, doubling up to 30 seconds.</summary>
+    private async Task<IReadOnlyList<JobDefinitionDto>> FetchDefinitionsAsync(CancellationToken cancellationToken)
+    {
+        var delay = TimeSpan.FromSeconds(1);
+        var maxDelay = TimeSpan.FromSeconds(30);
+        while (true)
+        {
+            try
+            {
+                return await definitionsApi.GetDefinitionsAsync(cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning("Could not fetch job definitions: {Reason}. Retrying in {Delay}.", ex.Message, delay);
+            }
+
+            await Task.Delay(delay, timeProvider, cancellationToken);
+            delay = ExponentialBackoff.Next(delay, maxDelay);
+        }
+    }
+
     public async Task RunCommandAsync(int runId, string jobKey, CancellationToken cancellationToken)
     {
         // The API already checked that the job is enabled for commands; here only the device side can fail.
@@ -67,7 +89,7 @@ public sealed class WorkerScheduler(
         if (module is null || definition is null)
         {
             var now = timeProvider.GetUtcNow().UtcDateTime;
-            await workerApi.ReportRunFailureAsync(jobKey, new JobRunEnvelopeDto(runId, JobRunStatus.Failed, now, now, error), cancellationToken);
+            await jobRunsApi.ReportFailureAsync(jobKey, new JobRunEnvelopeDto(runId, JobRunStatus.Failed, now, now, error), cancellationToken);
             return;
         }
 
@@ -78,7 +100,7 @@ public sealed class WorkerScheduler(
     {
         try
         {
-            var definition = (await workerApi.GetDefinitionsAsync(cancellationToken)).FirstOrDefault(d => d.Key == jobKey);
+            var definition = (await definitionsApi.GetDefinitionsAsync(cancellationToken)).FirstOrDefault(d => d.Key == jobKey);
             return (definition, definition is null ? "The job has no definition." : null);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)

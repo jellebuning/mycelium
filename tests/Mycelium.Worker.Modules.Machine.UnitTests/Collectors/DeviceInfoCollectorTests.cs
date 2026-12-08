@@ -1,5 +1,5 @@
 using Mycelium.Contracts.Dto.Device.Information;
-using Mycelium.Worker.Abstractions.Api;
+using Mycelium.Worker.Modules.Machine.Api;
 using Mycelium.Worker.Modules.Machine.Abstractions.Reading;
 using Mycelium.Worker.Modules.Machine.Collectors;
 using NSubstitute;
@@ -11,19 +11,19 @@ public class DeviceInfoCollectorTests
     [Test]
     public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new DeviceInfoCollector(Substitute.For<IDeviceInfoReader>(), Substitute.For<IDeviceApiClient>()).Key, Is.EqualTo("device-info"));
+        Assert.That(new DeviceInfoCollector(Substitute.For<IDeviceInfoReader>(), Substitute.For<IMachineApi>()).Key, Is.EqualTo("device-info"));
     }
 
     [Test]
-    public async Task WithAReader_PutsTheReadDataOnTheEndpoint()
+    public async Task WithAReader_SendsTheReadDataOnTheEndpoint()
     {
         var data = new InformationDto();
         var reader = Substitute.For<IDeviceInfoReader>();
         reader.Read().Returns(data);
-        var api = Substitute.For<IDeviceApiClient>();
+        var api = Substitute.For<IMachineApi>();
         var collector = new DeviceInfoCollector(reader, api);
 
         await collector.CollectAsync(CancellationToken.None);
-        await api.Received(1).PutAsync("", data, Arg.Any<CancellationToken>());
+        await api.Received(1).UpdateInformationAsync(data, Arg.Any<CancellationToken>());
     }
 }

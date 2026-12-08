@@ -114,14 +114,15 @@ public class ProjectDependencyRules
     }
 
     [Test]
-    public void OnlyTheHostReferencesImplementationProjects()
+    public void OnlyTheHostsReferenceImplementationProjects()
     {
-        foreach (var project in SolutionModel.Projects.Where(project => project.Name != "Mycelium.Api"))
+        // The API host, and the development seeder, which is a host of its own that must stay out of the API.
+        foreach (var project in SolutionModel.Projects.Where(project => project.Name is not ("Mycelium.Api" or "Mycelium.Api.DevSeeder")))
         {
             Assert.That(
                 project.ProjectReferences.Intersect(ImplementationProjects),
                 Is.Empty,
-                $"{project.Name} references an implementation project; only the host may.");
+                $"{project.Name} references an implementation project; only the hosts may.");
         }
     }
 }

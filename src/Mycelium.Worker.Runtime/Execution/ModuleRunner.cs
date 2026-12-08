@@ -9,7 +9,8 @@ namespace Mycelium.Worker.Runtime.Execution;
 /// <summary>Runs a module once, with a timeout, and reports the outcome. Runs of the same module never overlap: a second one waits.</summary>
 internal sealed class ModuleRunner(
     IEnumerable<IWorkerModule> modules,
-    IWorkerApi api,
+    IModuleStatusApi moduleStatusApi,
+    IJobRunsApi jobRunsApi,
     TimeProvider time,
     ILogger<ModuleRunner> logger)
 {
@@ -63,9 +64,9 @@ internal sealed class ModuleRunner(
         {
             await (module switch
             {
-                ICollector => api.ReportModuleStatusAsync(new ModuleStatusDto(module.Key, true, succeeded ? now : null, succeeded ? null : now, error), ct),
-                _ when result is not null => api.ReportRunResultAsync(module.Key, new JobRunReportDto<object>(runId, startedAt, now, result), ct),
-                _ => api.ReportRunFailureAsync(module.Key, new JobRunEnvelopeDto(runId, status, startedAt, now, error), ct)
+                ICollector => moduleStatusApi.ReportAsync(new ModuleStatusDto(module.Key, true, succeeded ? now : null, succeeded ? null : now, error), ct),
+                _ when result is not null => jobRunsApi.ReportResultAsync(module.Key, new JobRunReportDto<object>(runId, startedAt, now, result), ct),
+                _ => jobRunsApi.ReportFailureAsync(module.Key, new JobRunEnvelopeDto(runId, status, startedAt, now, error), ct)
             });
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)

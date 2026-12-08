@@ -13,6 +13,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddWindowsSecurity(this IServiceCollection services)
     {
+        services.AddSecurityApi();
         services.AddSingleton<IWorkerModule, SecurityInfoCollector>();
         services.AddSingleton<IFirewallSettingsReader, FirewallSettingsReader>();
         services.AddSingleton<ISecurityInfoReader, WindowsSecurityInfoReader>();

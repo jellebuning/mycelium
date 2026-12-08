@@ -9,6 +9,5 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="docker-compose.debug.yml" />
-    <None Include="seed.sql" />
   </ItemGroup>
 </Project>

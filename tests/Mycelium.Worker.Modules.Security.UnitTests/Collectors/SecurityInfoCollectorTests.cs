@@ -1,5 +1,5 @@
 using Mycelium.Contracts.Dto.Device.Security;
-using Mycelium.Worker.Abstractions.Api;
+using Mycelium.Worker.Modules.Security.Api;
 using Mycelium.Worker.Modules.Security.Abstractions.Reading;
 using Mycelium.Worker.Modules.Security.Collectors;
 using NSubstitute;
@@ -11,19 +11,19 @@ public class SecurityInfoCollectorTests
     [Test]
     public void Key_MatchesTheCatalogKey()
     {
-        Assert.That(new SecurityInfoCollector(Substitute.For<ISecurityInfoReader>(), Substitute.For<IDeviceApiClient>()).Key, Is.EqualTo("security-info"));
+        Assert.That(new SecurityInfoCollector(Substitute.For<ISecurityInfoReader>(), Substitute.For<ISecurityApi>()).Key, Is.EqualTo("security-info"));
     }
 
     [Test]
-    public async Task WithAReader_PutsTheReadDataOnTheEndpoint()
+    public async Task WithAReader_SendsTheReadDataOnTheEndpoint()
     {
         var data = new SecurityDto { LastSecurityScanDto = new LastSecurityScanDto() };
         var reader = Substitute.For<ISecurityInfoReader>();
         reader.Read().Returns(data);
-        var api = Substitute.For<IDeviceApiClient>();
+        var api = Substitute.For<ISecurityApi>();
         var collector = new SecurityInfoCollector(reader, api);
 
         await collector.CollectAsync(CancellationToken.None);
-        await api.Received(1).PutAsync("security", data, Arg.Any<CancellationToken>());
+        await api.Received(1).UpdateSecurityAsync(data, Arg.Any<CancellationToken>());
     }
 }

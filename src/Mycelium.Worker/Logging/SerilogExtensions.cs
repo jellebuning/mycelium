@@ -10,8 +10,7 @@ public static class SerilogExtensions
     {
         var configuration = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
-            .Enrich.FromLogContext();
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Information)            .Enrich.FromLogContext();
 
 #if DEBUG
         configuration.WriteTo.Console();

@@ -15,6 +15,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddWindowsDisks(this IServiceCollection services)
     {
+        services.AddDisksApi();
         services.AddSingleton<IWorkerModule, DiskCollector>();
         services.AddSingleton<IDiskReader, WindowsDiskReader>();
         services.AddSingleton<IWorkerModule, DiskCleanupJob>();

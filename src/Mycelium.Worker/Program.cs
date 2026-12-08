@@ -18,6 +18,7 @@ try
         throw new ArgumentException("The first argument or the OrganisationHash setting must be the organisation hash (a GUID).");
     }
 
+    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSerilog();
     builder.Services.AddWindowsService();
     builder.Services.AddSystemd();
@@ -28,10 +29,11 @@ try
     builder.Services.AddWorkerConnectivity(new ConnectivityOptions
     {
         ApiBaseAddress = new Uri(apiAddress),
-        OrganisationHash = organisationHash
+        OrganisationHash = organisationHash,
+        CredentialsPath = builder.Configuration["Worker:CredentialsPath"] ?? ConnectivityOptions.DefaultCredentialsPath
     });
-    builder.Services.AddWorkerRuntime();
     builder.Services.AddWorkerModules();
+    builder.Services.AddWorkerRuntime();
 
     await builder.Build().RunAsync();
     return 0;

@@ -10,6 +10,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddWindowsSoftware(this IServiceCollection services)
     {
+        services.AddSoftwareApi();
         services.AddSingleton<IWorkerModule, SoftwareCollector>();
         services.AddSingleton<ISoftwareReader, WindowsSoftwareReader>();
         return services;

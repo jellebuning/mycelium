@@ -14,20 +14,24 @@ namespace Mycelium.Worker.Runtime.UnitTests.Scheduling;
 [TestFixture]
 internal sealed class WorkerSchedulerTests
 {
-    private IWorkerApi _workerApi = null!;
+    private IJobDefinitionsApi _definitionsApi = null!;
+    private IModuleStatusApi _moduleStatusApi = null!;
+    private IJobRunsApi _jobRunsApi = null!;
     private FakeTimeProvider _time = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _workerApi = Substitute.For<IWorkerApi>();
+        _definitionsApi = Substitute.For<IJobDefinitionsApi>();
+        _moduleStatusApi = Substitute.For<IModuleStatusApi>();
+        _jobRunsApi = Substitute.For<IJobRunsApi>();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 30, TimeSpan.Zero));
     }
 
     private WorkerScheduler Create(IEnumerable<IWorkerModule> modules, params JobDefinitionDto[] definitions)
     {
-        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns(definitions);
-        return new WorkerScheduler(modules, _workerApi, _time, NullLoggerFactory.Instance);
+        _definitionsApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns(definitions);
+        return new WorkerScheduler(modules, _definitionsApi, _moduleStatusApi, _jobRunsApi, _time, NullLoggerFactory.Instance);
     }
 
     private static JobDefinitionDto Def(string key, JobKind kind, JobTriggerType triggers, string? cron = null, bool enabled = true) =>
@@ -87,16 +91,21 @@ internal sealed class WorkerSchedulerTests
     }
 
     [Test]
-    public async Task Unreachable_api_at_start_runs_nothing()
+    public async Task Unreachable_api_at_start_is_retried_until_the_definitions_arrive()
     {
         var job = new FakeJob("time-sync");
-        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ => throw new HttpRequestException());
-        var scheduler = new WorkerScheduler([job], _workerApi, _time, NullLoggerFactory.Instance);
+        var calls = 0;
+        _definitionsApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ =>
+            ++calls < 3
+                ? throw new HttpRequestException()
+                : [Def("time-sync", JobKind.Job, JobTriggerType.OnStartup)]);
+        var scheduler = new WorkerScheduler([job], _definitionsApi, _moduleStatusApi, _jobRunsApi, _time, NullLoggerFactory.Instance);
 
         await scheduler.StartAsync(CancellationToken.None);
+        await AdvanceUntilAsync(() => job.Runs == 1);
         await scheduler.ExecuteTask!;
 
-        Assert.That(job.Runs, Is.Zero);
+        Assert.That(calls, Is.EqualTo(3));
     }
 
     [Test]
@@ -119,7 +128,7 @@ internal sealed class WorkerSchedulerTests
 
         await scheduler.RunCommandAsync(9, "time-sync", CancellationToken.None);
 
-        await _workerApi.Received(1).ReportRunFailureAsync(
+        await _jobRunsApi.Received(1).ReportFailureAsync(
             "time-sync",
             Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed && e.Error!.Contains("not available")),
             Arg.Any<CancellationToken>());
@@ -134,7 +143,7 @@ internal sealed class WorkerSchedulerTests
         await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
 
         Assert.That(job.Runs, Is.Zero);
-        await _workerApi.Received(1).ReportRunFailureAsync(
+        await _jobRunsApi.Received(1).ReportFailureAsync(
             "restart", Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed), Arg.Any<CancellationToken>());
     }
 
@@ -143,12 +152,12 @@ internal sealed class WorkerSchedulerTests
     {
         var job = new FakeJob("restart");
         var scheduler = Create([job], Def("restart", JobKind.Job, JobTriggerType.OnCommand));
-        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ => throw new HttpRequestException());
+        _definitionsApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns<IReadOnlyList<JobDefinitionDto>>(_ => throw new HttpRequestException());
 
         await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
 
         Assert.That(job.Runs, Is.Zero);
-        await _workerApi.Received(1).ReportRunFailureAsync(
+        await _jobRunsApi.Received(1).ReportFailureAsync(
             "restart", Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 9 && e.Status == JobRunStatus.Failed), Arg.Any<CancellationToken>());
     }
 
@@ -159,7 +168,7 @@ internal sealed class WorkerSchedulerTests
         var scheduler = Create([job]);
         await scheduler.StartAsync(CancellationToken.None);
         await scheduler.ExecuteTask!;
-        _workerApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns([Def("restart", JobKind.Job, JobTriggerType.OnCommand)]);
+        _definitionsApi.GetDefinitionsAsync(Arg.Any<CancellationToken>()).Returns([Def("restart", JobKind.Job, JobTriggerType.OnCommand)]);
 
         await scheduler.RunCommandAsync(9, "restart", CancellationToken.None);
 

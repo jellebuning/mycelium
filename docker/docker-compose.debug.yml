@@ -1,16 +1,17 @@
 # Database + Api + Worker in Docker, for debugging from Visual Studio (profile "Docker Compose" of docker-compose.dcproj).
 #
-# A seed service creates the development organisation once the Api has migrated the database; the worker registers with it.
+# The seeder migrates the database and creates the development organisation before the Api starts; the worker registers with it.
 # The container is Linux, so only the Linux modules run. Run the Mycelium.Worker project profile for the Windows modules.
 name: mycelium
 
-# The development organisation: the seed service creates it and the worker registers with it.
+# The development organisation: the seeder creates it and the worker registers with it.
+x-database-connection: &database_connection "Server=tcp:mycelium.db;Database=master;User=sa;Password=3I+J4qEi#%+kLkpD5Qn;TrustServerCertificate=True"
 x-organisation-hash: &organisation_hash "3E9511B0-ED4F-43E5-B34F-782A50186C99"
 
 services:
   mycelium.api:
     container_name: "mycelium.api"
-    image: mycelium-api
+    image: mycelium.api
     networks:
       - mycelium_network
     build:
@@ -20,14 +21,16 @@ services:
       - "7000:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: "Development" # "Development" | "Production" | "Staging"
-      ConnectionStrings__Database: "Server=tcp:db;Database=master;User=sa;Password=3I+J4qEi#%+kLkpD5Qn;TrustServerCertificate=True"
+      ConnectionStrings__Database: *database_connection
     depends_on:
-      db:
+      mycelium.db:
         condition: service_healthy
+      mycelium.seeder:
+        condition: service_completed_successfully
 
   mycelium.worker:
     container_name: "mycelium.worker"
-    image: mycelium-worker
+    image: mycelium.worker
     networks:
       - mycelium_network
     build:
@@ -35,36 +38,36 @@ services:
       dockerfile: src/Mycelium.Worker/Dockerfile
     environment:
       DOTNET_ENVIRONMENT: "Development"
-      # A setting and not an argument, because the Visual Studio debugger starts the worker itself. Seeded by the seed service.
+      # A setting and not an argument, because the Visual Studio debugger starts the worker itself. The seeder creates this organisation.
       OrganisationHash: *organisation_hash
       ConnectionStrings__Api: "http://mycelium.api:8080"
-    # No wait for the seed: Visual Studio only starts the API (and this worker) after "compose up" returns, so a wait
-    # here would deadlock. The worker retries its registration until the seed has created the organisation.
+      # Inside the container only. Visual Studio mounts the project folder as /app, so a file next to the binaries would be
+      # written to your disk and outlive the database.
+      Worker__CredentialsPath: "/tmp/credentials.json"
+    tmpfs:
+      - /tmp
     depends_on:
       - mycelium.api
 
-  # Development only: creates the organisation the worker registers with, once the API has migrated the database.
-  # It lives here and not in the API, so production has no seeding code and no fixed hash.
-  seed:
-    container_name: "mycelium.seed"
-    image: "mcr.microsoft.com/mssql/server:2019-latest"
+  # Development only: migrates the database and creates the organisation the worker registers with.
+  # A separate program, so the API and production contain no seed code and no fixed hash.
+  mycelium.seeder:
+    container_name: "mycelium.seeder"
+    image: mycelium.seeder
     networks:
       - mycelium_network
     restart: "no"
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Api.DevSeeder/Dockerfile
     environment:
-      SQLCMDSERVER: "db"
-      SQLCMDUSER: "sa"
-      SQLCMDPASSWORD: "3I+J4qEi#%+kLkpD5Qn"
-      SQLCMDDBNAME: "master"
-      ORGANISATION_HASH: *organisation_hash
-    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-i", "/seed.sql"]
-    volumes:
-      - ./seed.sql:/seed.sql:ro
+      ConnectionStrings__Database: *database_connection
+      OrganisationHash: *organisation_hash
     depends_on:
-      db:
+      mycelium.db:
         condition: service_healthy
 
-  db:
+  mycelium.db:
     image: "mcr.microsoft.com/mssql/server:2019-latest"
     environment:
       SA_PASSWORD: "3I+J4qEi#%+kLkpD5Qn"

@@ -1,4 +1,4 @@
-using Mycelium.Contracts.Dto.Device.Jobs;
+﻿using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Jobs;
 using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 

@@ -16,6 +16,7 @@ public static class DependencyInjection
     /// <summary>Needs an <c>IProcessRunner</c> registered by the host.</summary>
     public static IServiceCollection AddLinuxDisks(this IServiceCollection services)
     {
+        services.AddDisksApi();
         services.AddSingleton<IWorkerModule, DiskCollector>();
         services.AddSingleton<IDiskReader, LinuxDiskReader>();
         services.AddSingleton<IWorkerModule, DiskCleanupJob>();

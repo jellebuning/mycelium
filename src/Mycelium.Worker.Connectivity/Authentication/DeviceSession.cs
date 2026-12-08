@@ -1,5 +1,6 @@
-using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
+using Mycelium.Worker.Abstractions.Api;
+using Mycelium.Worker.Abstractions.Retry;
 using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.Worker.Connectivity.Configuration;
 
@@ -12,25 +13,27 @@ namespace Mycelium.Worker.Connectivity.Authentication;
 internal sealed class DeviceSession(
     CredentialStore credentials,
     ConnectivityOptions options,
-    IHttpClientFactory httpClientFactory,
-    ILogger<DeviceSession> logger)
+    DeviceRegistrationClient registrationClient,
+    ILogger<DeviceSession> logger) : IDeviceIdentity
 {
-    public const string AnonymousClientName = "Mycelium.Anonymous";
+    public int DeviceId => Current.Id;
 
-    public int DeviceId => credentials.Current?.Id ?? throw new InvalidOperationException("The device is not registered yet.");
+    public string AccessToken => Current.AccessToken;
 
-    public string AccessToken => credentials.Current?.AccessToken ?? throw new InvalidOperationException("The device is not registered yet.");
+    private DeviceTokenResponse Current => credentials.Current ?? throw new InvalidOperationException("The device is not registered yet.");
 
     /// <summary>Loads the stored credentials, or registers the device, retrying until the API accepts it.</summary>
     public async Task RegisterAsync(CancellationToken cancellationToken)
     {
         var token = await credentials.LoadAsync();
+        var delay = options.RegistrationRetryDelay;
         while (token is null)
         {
             token = await TryRegisterAsync(cancellationToken);
             if (token is null)
             {
-                await Task.Delay(options.RegistrationRetryDelay, cancellationToken);
+                await Task.Delay(delay, cancellationToken);
+                delay = ExponentialBackoff.Next(delay, options.RegistrationMaxRetryDelay);
             }
         }
 
@@ -41,11 +44,13 @@ internal sealed class DeviceSession(
     {
         try
         {
-            using var client = httpClientFactory.CreateClient(AnonymousClientName);
             var request = new RegisterDeviceRequest { OrganisationHash = options.OrganisationHash, Name = options.DeviceName };
-            var response = await client.PostAsJsonAsync("api/v1/devices/register", request, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<DeviceTokenResponse>(cancellationToken);
+            return await registrationClient.RegisterAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode is null)
+        {
+            logger.LogWarning("The API is not reachable, so device {Name} is not registered: {Reason}. Retrying.", options.DeviceName, ex.Message);
+            return null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

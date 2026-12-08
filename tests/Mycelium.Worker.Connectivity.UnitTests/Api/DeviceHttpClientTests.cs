@@ -1,14 +1,48 @@
+using Mycelium.Worker.Abstractions.Api;
 using Microsoft.Extensions.DependencyInjection;
-using Mycelium.Worker.Connectivity.Api;
 using Mycelium.Worker.Connectivity.Authentication;
 using Mycelium.Worker.Connectivity.UnitTests.TestSupport;
+using Mycelium.Worker.Testing;
 
 namespace Mycelium.Worker.Connectivity.UnitTests.Api;
 
 public class DeviceHttpClientTests
 {
     [Test]
-    public async Task TheDeviceClient_IsConfiguredWithTheDeviceBaseAddressAfterRegistration()
+    public async Task AnyFactoryClient_CallsTheDevicesEndpointWithTheBearerToken()
+    {
+        using var test = new TestSession(stored: TestSession.Device(7));
+        var handler = FakeHttpMessageHandler.Json("[]");
+        var services = new ServiceCollection();
+        services.AddWorkerConnectivity(test.Options);
+        services.AddHttpClient("module").ConfigurePrimaryHttpMessageHandler(() => handler);
+        await using var provider = services.BuildServiceProvider();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
+
+        await provider.GetRequiredService<IHttpClientFactory>().CreateClient("module").GetAsync("7/jobs");
+
+        Assert.That(handler.Requests.Single().Path, Is.EqualTo("/api/v1/devices/7/jobs"));
+        Assert.That(handler.Requests.Single().Authorization, Is.EqualTo("Bearer access"));
+    }
+
+    [Test]
+    public async Task AnyFactoryClient_DoesNotSendTheTokenToOtherHosts()
+    {
+        using var test = new TestSession(stored: TestSession.Device(7));
+        var handler = FakeHttpMessageHandler.Json("[]");
+        var services = new ServiceCollection();
+        services.AddWorkerConnectivity(test.Options);
+        services.AddHttpClient("module").ConfigurePrimaryHttpMessageHandler(() => handler);
+        await using var provider = services.BuildServiceProvider();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
+
+        await provider.GetRequiredService<IHttpClientFactory>().CreateClient("module").GetAsync("https://elsewhere.test/file");
+
+        Assert.That(handler.Requests.Single().Authorization, Is.Null);
+    }
+
+    [Test]
+    public async Task TheDeviceSession_IsTheDeviceIdentityModulesUse()
     {
         using var test = new TestSession(stored: TestSession.Device(7));
         var services = new ServiceCollection();
@@ -16,8 +50,6 @@ public class DeviceHttpClientTests
         await using var provider = services.BuildServiceProvider();
         await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
 
-        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(DeviceApiClient.HttpClientName);
-
-        Assert.That(client.BaseAddress, Is.EqualTo(new Uri("https://api.test/api/v1/devices/7/")));
+        Assert.That(provider.GetRequiredService<IDeviceIdentity>().DeviceId, Is.EqualTo(7));
     }
 }

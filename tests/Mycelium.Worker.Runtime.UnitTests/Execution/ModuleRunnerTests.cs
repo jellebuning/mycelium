@@ -12,18 +12,20 @@ namespace Mycelium.Worker.Runtime.UnitTests.Execution;
 [TestFixture]
 internal sealed class ModuleRunnerTests
 {
-    private IWorkerApi _workerApi = null!;
+    private IModuleStatusApi _moduleStatusApi = null!;
+    private IJobRunsApi _jobRunsApi = null!;
     private FakeTimeProvider _time = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _workerApi = Substitute.For<IWorkerApi>();
+        _moduleStatusApi = Substitute.For<IModuleStatusApi>();
+        _jobRunsApi = Substitute.For<IJobRunsApi>();
         _time = new FakeTimeProvider();
     }
 
     private ModuleRunner Runner(params IWorkerModule[] modules) =>
-        new(modules, _workerApi, _time, NullLogger<ModuleRunner>.Instance);
+        new(modules, _moduleStatusApi, _jobRunsApi, _time, NullLogger<ModuleRunner>.Instance);
 
     private static JobDefinitionDto Definition(string key, JobKind kind, int timeoutSeconds = 30) =>
         new(key, kind, JobTriggerType.OnCommand, null, timeoutSeconds, true);
@@ -35,7 +37,7 @@ internal sealed class ModuleRunnerTests
 
         await Runner(collector).RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
 
-        await _workerApi.Received(1).ReportModuleStatusAsync(
+        await _moduleStatusApi.Received(1).ReportAsync(
             Arg.Is<ModuleStatusDto>(s => s.Key == "disk" && s.Supported && s.LastSuccessAt != null && s.LastError == null),
             Arg.Any<CancellationToken>());
     }
@@ -47,7 +49,7 @@ internal sealed class ModuleRunnerTests
 
         await Runner(collector).RunAsync(collector, Definition("disk", JobKind.Collector), null, CancellationToken.None);
 
-        await _workerApi.Received(1).ReportModuleStatusAsync(
+        await _moduleStatusApi.Received(1).ReportAsync(
             Arg.Is<ModuleStatusDto>(s => s.LastError == "boom" && s.LastErrorAt != null),
             Arg.Any<CancellationToken>());
     }
@@ -60,11 +62,11 @@ internal sealed class ModuleRunnerTests
 
         await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
-        await _workerApi.Received(1).ReportRunResultAsync(
+        await _jobRunsApi.Received(1).ReportResultAsync(
             "restart",
             Arg.Is<JobRunReportDto<object>>(r => r.RunId == 5 && ReferenceEquals(r.Result, result) && r.CompletedAt >= r.StartedAt),
             Arg.Any<CancellationToken>());
-        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
+        await _jobRunsApi.DidNotReceiveWithAnyArgs().ReportFailureAsync(default!, default!, default);
     }
 
     [Test]
@@ -74,11 +76,11 @@ internal sealed class ModuleRunnerTests
 
         await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
-        await _workerApi.Received(1).ReportRunFailureAsync(
+        await _jobRunsApi.Received(1).ReportFailureAsync(
             "restart",
             Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 5 && e.Status == JobRunStatus.Failed && e.Error == "nope"),
             Arg.Any<CancellationToken>());
-        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunResultAsync(default!, default!, default);
+        await _jobRunsApi.DidNotReceiveWithAnyArgs().ReportResultAsync(default!, default!, default);
     }
 
     [Test]
@@ -97,7 +99,7 @@ internal sealed class ModuleRunnerTests
         _time.Advance(TimeSpan.FromSeconds(11));
         await run;
 
-        await _workerApi.Received(1).ReportRunFailureAsync(
+        await _jobRunsApi.Received(1).ReportFailureAsync(
             "disk-cleanup",
             Arg.Is<JobRunEnvelopeDto>(e => e.RunId == 7 && e.Status == JobRunStatus.TimedOut),
             Arg.Any<CancellationToken>());
@@ -136,13 +138,13 @@ internal sealed class ModuleRunnerTests
     [TestCase(typeof(TaskCanceledException))]
     public async Task A_report_that_cannot_be_sent_is_logged_and_neither_thrown_nor_turned_into_a_failure(Type exception)
     {
-        _workerApi.ReportRunResultAsync(default!, default!, default).ReturnsForAnyArgs(Task.FromException((Exception)Activator.CreateInstance(exception)!));
+        _jobRunsApi.ReportResultAsync(default!, default!, default).ReturnsForAnyArgs(Task.FromException((Exception)Activator.CreateInstance(exception)!));
         var job = new FakeJob("restart");
 
         await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 5, CancellationToken.None);
 
         Assert.That(job.Runs, Is.EqualTo(1));
-        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
+        await _jobRunsApi.DidNotReceiveWithAnyArgs().ReportFailureAsync(default!, default!, default);
     }
 
     [Test]
@@ -153,6 +155,6 @@ internal sealed class ModuleRunnerTests
 
         await Runner(job).RunAsync(job, Definition("restart", JobKind.Job), 3, cts.Token);
 
-        await _workerApi.DidNotReceiveWithAnyArgs().ReportRunFailureAsync(default!, default!, default);
+        await _jobRunsApi.DidNotReceiveWithAnyArgs().ReportFailureAsync(default!, default!, default);
     }
 }

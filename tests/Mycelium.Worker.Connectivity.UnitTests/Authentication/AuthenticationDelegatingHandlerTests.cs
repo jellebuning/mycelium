@@ -1,3 +1,4 @@
+using Mycelium.Worker.Testing;
 using System.Net;
 using System.Text;
 using Mycelium.Worker.Connectivity.Authentication;
@@ -8,7 +9,7 @@ namespace Mycelium.Worker.Connectivity.UnitTests.Authentication;
 public class AuthenticationDelegatingHandlerTests
 {
     private static HttpClient CreateClient(TestSession test, FakeHttpMessageHandler inner) =>
-        new(new AuthenticationDelegatingHandler(test.Session, test.Credentials, test.Options) { InnerHandler = inner }) { BaseAddress = test.Options.ApiBaseAddress };
+        new(new AuthenticationDelegatingHandler(test.Credentials, test.Options) { InnerHandler = inner }) { BaseAddress = test.Options.ApiBaseAddress };
 
     [Test]
     public async Task Send_AddsTheBearerToken()

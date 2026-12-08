@@ -1,9 +1,9 @@
+using Mycelium.Worker.Testing;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.Worker.Connectivity.Authentication;
 using Mycelium.Worker.Connectivity.Configuration;
-using NSubstitute;
 
 namespace Mycelium.Worker.Connectivity.UnitTests.TestSupport;
 
@@ -29,12 +29,11 @@ internal sealed class TestSession : IDisposable
             File.WriteAllText(Options.CredentialsPath, JsonSerializer.Serialize(stored));
         }
 
-        var factory = Substitute.For<IHttpClientFactory>();
-        factory.CreateClient(DeviceSession.AnonymousClientName)
-            .Returns(_ => new HttpClient(registration ?? new FakeHttpMessageHandler(_ => throw new InvalidOperationException("No registration expected."))) { BaseAddress = Options.ApiBaseAddress });
+        var registrationClient = new DeviceRegistrationClient(
+            new HttpClient(registration ?? new FakeHttpMessageHandler(_ => throw new InvalidOperationException("No registration expected."))) { BaseAddress = new Uri(Options.ApiBaseAddress, "api/v1/devices/") });
 
         Credentials = new CredentialStore(Options);
-        Session = new DeviceSession(Credentials, Options, factory, NullLogger<DeviceSession>.Instance);
+        Session = new DeviceSession(Credentials, Options, registrationClient, NullLogger<DeviceSession>.Instance);
     }
 
     public ConnectivityOptions Options { get; }

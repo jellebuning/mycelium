@@ -23,6 +23,7 @@
     <Project Path="src/Mycelium.Api.Messaging.Abstractions/Mycelium.Api.Messaging.Abstractions.csproj" />
     <Project Path="src/Mycelium.Api.Messaging.SignalR/Mycelium.Api.Messaging.SignalR.csproj" />
     <Project Path="src/Mycelium.Api/Mycelium.Api.csproj" />
+    <Project Path="src/Mycelium.Api.DevSeeder/Mycelium.Api.DevSeeder.csproj" />
     <Project Path="src/Mycelium.Contracts/Mycelium.Contracts.csproj" />
     <Project Path="src/Mycelium.Worker.Abstractions/Mycelium.Worker.Abstractions.csproj" />
     <Project Path="src/Mycelium.Worker.Runtime/Mycelium.Worker.Runtime.csproj" />
@@ -65,6 +66,7 @@
     <Project Path="tests/Mycelium.Api.Features.Jobs.UnitTests/Mycelium.Api.Features.Jobs.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Integration.Tests/Mycelium.Api.IntegrationTests.csproj" />
     <Project Path="tests/Mycelium.Api.Features.Organisations.UnitTests/Mycelium.Api.Features.Organisations.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Api.DevSeeder.UnitTests/Mycelium.Api.DevSeeder.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Messaging.SignalR.UnitTests/Mycelium.Api.Messaging.SignalR.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Persistence.EfCore.IntegrationTests/Mycelium.Api.Persistence.EfCore.IntegrationTests.csproj" />
     <Project Path="tests/Mycelium.Api.Persistence.EfCore.UnitTests/Mycelium.Api.Persistence.EfCore.UnitTests.csproj" />

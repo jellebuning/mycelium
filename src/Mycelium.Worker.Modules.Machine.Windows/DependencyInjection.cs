@@ -16,6 +16,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddWindowsMachine(this IServiceCollection services)
     {
+        services.AddMachineApi();
         services.AddSingleton<IWorkerModule, DeviceInfoCollector>();
         services.AddSingleton<IMemoryInfoProvider, MemoryInfoProvider>();
         services.AddSingleton<IDeviceInfoReader, WindowsDeviceInfoReader>();

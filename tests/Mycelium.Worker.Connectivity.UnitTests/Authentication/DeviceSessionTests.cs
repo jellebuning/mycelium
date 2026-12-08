@@ -1,12 +1,31 @@
+using Mycelium.Worker.Testing;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Mycelium.Worker.Abstractions.Retry;
+using Mycelium.Worker.Connectivity.Authentication;
 using Mycelium.Worker.Connectivity.UnitTests.TestSupport;
 
 namespace Mycelium.Worker.Connectivity.UnitTests.Authentication;
 
 public class DeviceSessionTests
 {
+    [Test]
+    public void ExponentialBackoff_DoublesUntilTheMaximum()
+    {
+        var max = TimeSpan.FromSeconds(30);
+        var delay = TimeSpan.FromSeconds(1);
+        var seen = new List<double>();
+
+        for (var i = 0; i < 7; i++)
+        {
+            seen.Add(delay.TotalSeconds);
+            delay = ExponentialBackoff.Next(delay, max);
+        }
+
+        Assert.That(seen, Is.EqualTo(new[] { 1d, 2d, 4d, 8d, 16d, 30d, 30d }));
+    }
+
     [Test]
     public async Task RegisterAsync_WithStoredCredentials_DoesNotRegisterAgain()
     {
