@@ -5,9 +5,12 @@ namespace Mycelium.Worker.Modules.Machine;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddMachineApi(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddHttpClient<IMachineApi, MachineApi>();
-        return services;
+        public IServiceCollection AddMachineApi()
+        {
+            services.AddHttpClient<IMachineApi, MachineApi>();
+            return services;
+        }
     }
 }

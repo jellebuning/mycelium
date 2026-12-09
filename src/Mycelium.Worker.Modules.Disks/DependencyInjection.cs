@@ -5,9 +5,12 @@ namespace Mycelium.Worker.Modules.Disks;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddDisksApi(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddHttpClient<IDisksApi, DisksApi>();
-        return services;
+        public IServiceCollection AddDisksApi()
+        {
+            services.AddHttpClient<IDisksApi, DisksApi>();
+            return services;
+        }
     }
 }

@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Api;
 
@@ -8,7 +7,6 @@ internal sealed class ModuleStatusApi(HttpClient httpClient, IDeviceIdentity dev
 {
     public async Task ReportAsync(ModuleStatusDto status, CancellationToken cancellationToken)
     {
-        var response = await httpClient.PutAsJsonAsync($"{device.DeviceId}/modules/{status.Key}/status", status, WorkerJson.Options, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await httpClient.PutJsonAsync($"{device.DeviceId}/modules/{status.Key}/status", status, cancellationToken);
     }
 }

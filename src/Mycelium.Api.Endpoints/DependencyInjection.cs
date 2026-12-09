@@ -12,63 +12,69 @@ namespace Mycelium.Api.Endpoints;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddEndpoints(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddApiVersioning(options =>
-            {
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-                options.AssumeDefaultVersionWhenUnspecified = true;
-                options.ReportApiVersions = true;
-            })
-            .AddApiExplorer(options =>
-            {
-                options.GroupNameFormat = "'v'VVV";
-                options.SubstituteApiVersionInUrl = true;
-            })
-            .AddOpenApi();
-
-        var myceliumAssemblies = GetMyceliumAssemblies();
-
-        foreach (var endpointType in myceliumAssemblies
-                     .SelectMany(GetLoadableTypes)
-                     .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IEndpoint).IsAssignableFrom(t)))
+        public IServiceCollection AddEndpoints()
         {
-            services.AddSingleton(typeof(IEndpoint), endpointType);
-        }
+            services.AddApiVersioning(options =>
+                {
+                    options.DefaultApiVersion = new ApiVersion(1, 0);
+                    options.AssumeDefaultVersionWhenUnspecified = true;
+                    options.ReportApiVersions = true;
+                })
+                .AddApiExplorer(options =>
+                {
+                    options.GroupNameFormat = "'v'VVV";
+                    options.SubstituteApiVersionInUrl = true;
+                })
+                .AddOpenApi();
 
-        services.AddValidatorsFromAssemblies(myceliumAssemblies);
+            var myceliumAssemblies = GetMyceliumAssemblies();
 
-        return services;
-    }
-
-    public static WebApplication MapEndpoints(this WebApplication app)
-    {
-        var versionedGroups = new Dictionary<string, RouteGroupBuilder>();
-
-        foreach (var endpoint in app.Services.GetRequiredService<IEnumerable<IEndpoint>>())
-        {
-            var groupName = $"v{endpoint.Version.MajorVersion}.{endpoint.Version.MinorVersion}";
-            if (!versionedGroups.TryGetValue(groupName, out var group))
+            foreach (var endpointType in myceliumAssemblies
+                         .SelectMany(GetLoadableTypes)
+                         .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IEndpoint).IsAssignableFrom(t)))
             {
-                var versionSet = app.NewApiVersionSet(groupName)
-                    .HasApiVersion(endpoint.Version)
-                    .ReportApiVersions()
-                    .Build();
-
-                group = app.MapGroup("/api/v{apiVersion:apiVersion}").WithApiVersionSet(versionSet);
-                versionedGroups.Add(groupName, group);
+                services.AddSingleton(typeof(IEndpoint), endpointType);
             }
 
-            endpoint.MapEndpoint(group);
-        }
+            services.AddValidatorsFromAssemblies(myceliumAssemblies);
 
-        if (app.Environment.IsDevelopment())
+            return services;
+        }
+    }
+
+    extension(WebApplication app)
+    {
+        public WebApplication MapEndpoints()
         {
-            app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
-            app.MapScalarApiReference().AllowAnonymous();
-        }
+            var versionedGroups = new Dictionary<string, RouteGroupBuilder>();
 
-        return app;
+            foreach (var endpoint in app.Services.GetRequiredService<IEnumerable<IEndpoint>>())
+            {
+                var groupName = $"v{endpoint.Version.MajorVersion}.{endpoint.Version.MinorVersion}";
+                if (!versionedGroups.TryGetValue(groupName, out var group))
+                {
+                    var versionSet = app.NewApiVersionSet(groupName)
+                        .HasApiVersion(endpoint.Version)
+                        .ReportApiVersions()
+                        .Build();
+
+                    group = app.MapGroup("/api/v{apiVersion:apiVersion}").WithApiVersionSet(versionSet);
+                    versionedGroups.Add(groupName, group);
+                }
+
+                endpoint.MapEndpoint(group);
+            }
+
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
+                app.MapScalarApiReference().AllowAnonymous();
+            }
+
+            return app;
+        }
     }
 
     private static Assembly[] GetMyceliumAssemblies() => [

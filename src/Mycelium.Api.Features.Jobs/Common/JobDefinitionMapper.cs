@@ -7,61 +7,73 @@ namespace Mycelium.Api.Features.Jobs.Common;
 
 public static class JobDefinitionMapper
 {
-    /// <summary>The definition a device actually runs: the organisation default with the device override applied (null inherits).</summary>
-    public static JobDefinitionDto ToEffectiveDto(this JobDefinition definition, DeviceJobOverride? deviceOverride) => new(
-        definition.Key,
-        definition.Kind.ToDto(),
-        definition.Triggers.ToDto(),
-        deviceOverride?.Cron ?? definition.Cron,
-        deviceOverride?.TimeoutSeconds ?? definition.TimeoutSeconds,
-        deviceOverride?.Enabled ?? definition.Enabled);
-
-    public static JobTriggers ToTriggers(this JobTriggerType triggers)
+    extension(JobDefinition definition)
     {
-        var result = JobTriggers.None;
-        if (triggers.HasFlag(JobTriggerType.OnStartup))
-        {
-            result |= JobTriggers.OnStartup;
-        }
-
-        if (triggers.HasFlag(JobTriggerType.Scheduled))
-        {
-            result |= JobTriggers.Scheduled;
-        }
-
-        if (triggers.HasFlag(JobTriggerType.OnCommand))
-        {
-            result |= JobTriggers.OnCommand;
-        }
-
-        return result;
+        /// <summary>The definition a device actually runs: the organisation default with the device override applied (null inherits).</summary>
+        public JobDefinitionDto ToEffectiveDto(DeviceJobOverride? deviceOverride) => new(
+            definition.Key,
+            definition.Kind.ToDto(),
+            definition.Triggers.ToDto(),
+            deviceOverride?.Cron ?? definition.Cron,
+            deviceOverride?.TimeoutSeconds ?? definition.TimeoutSeconds,
+            deviceOverride?.Enabled ?? definition.Enabled);
     }
 
-    public static ContractJobKind ToDto(this JobKind kind) => kind switch
+    extension(JobTriggerType triggers)
     {
-        JobKind.Collector => ContractJobKind.Collector,
-        JobKind.Job => ContractJobKind.Job,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
-    };
+        public JobTriggers ToTriggers()
+        {
+            var result = JobTriggers.None;
+            if (triggers.HasFlag(JobTriggerType.OnStartup))
+            {
+                result |= JobTriggers.OnStartup;
+            }
 
-    public static JobTriggerType ToDto(this JobTriggers triggers)
+            if (triggers.HasFlag(JobTriggerType.Scheduled))
+            {
+                result |= JobTriggers.Scheduled;
+            }
+
+            if (triggers.HasFlag(JobTriggerType.OnCommand))
+            {
+                result |= JobTriggers.OnCommand;
+            }
+
+            return result;
+        }
+    }
+
+    extension(JobKind kind)
     {
-        var result = JobTriggerType.None;
-        if (triggers.HasFlag(JobTriggers.OnStartup))
+        public ContractJobKind ToDto() => kind switch
         {
-            result |= JobTriggerType.OnStartup;
-        }
+            JobKind.Collector => ContractJobKind.Collector,
+            JobKind.Job => ContractJobKind.Job,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+        };
+    }
 
-        if (triggers.HasFlag(JobTriggers.Scheduled))
+    extension(JobTriggers triggers)
+    {
+        public JobTriggerType ToDto()
         {
-            result |= JobTriggerType.Scheduled;
-        }
+            var result = JobTriggerType.None;
+            if (triggers.HasFlag(JobTriggers.OnStartup))
+            {
+                result |= JobTriggerType.OnStartup;
+            }
 
-        if (triggers.HasFlag(JobTriggers.OnCommand))
-        {
-            result |= JobTriggerType.OnCommand;
-        }
+            if (triggers.HasFlag(JobTriggers.Scheduled))
+            {
+                result |= JobTriggerType.Scheduled;
+            }
 
-        return result;
+            if (triggers.HasFlag(JobTriggers.OnCommand))
+            {
+                result |= JobTriggerType.OnCommand;
+            }
+
+            return result;
+        }
     }
 }

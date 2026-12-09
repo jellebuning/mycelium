@@ -8,11 +8,14 @@ namespace Mycelium.Worker.Modules.Access.AnyDesk;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddAnyDeskAccess(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSingleton<IWorkerModule, RemoteAccessJob>();
-        services.AddSingleton<IServiceControllerWrapper>(new ServiceControllerWrapper("AnyDesk Service"));
-        services.AddSingleton<IRemoteAccessService, AnyDeskService>();
-        return services;
+        public IServiceCollection AddAnyDeskAccess()
+        {
+            services.AddSingleton<IWorkerModule, RemoteAccessJob>();
+            services.AddSingleton<IServiceControllerWrapper>(new ServiceControllerWrapper("AnyDesk Service"));
+            services.AddSingleton<IRemoteAccessService, AnyDeskService>();
+            return services;
+        }
     }
 }

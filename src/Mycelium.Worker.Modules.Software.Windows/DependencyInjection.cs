@@ -8,11 +8,14 @@ namespace Mycelium.Worker.Modules.Software.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsSoftware(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSoftwareApi();
-        services.AddSingleton<IWorkerModule, SoftwareCollector>();
-        services.AddSingleton<ISoftwareReader, WindowsSoftwareReader>();
-        return services;
+        public IServiceCollection AddWindowsSoftware()
+        {
+            services.AddSoftwareApi();
+            services.AddSingleton<IWorkerModule, SoftwareCollector>();
+            services.AddSingleton<ISoftwareReader, WindowsSoftwareReader>();
+            return services;
+        }
     }
 }

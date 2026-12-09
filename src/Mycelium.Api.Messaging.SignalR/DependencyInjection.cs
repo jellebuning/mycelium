@@ -10,18 +10,24 @@ namespace Mycelium.Api.Messaging.SignalR;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddSignalRMessaging(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSignalR();
-        services.AddSingleton<IDeviceConnectionTracker, DeviceConnectionTracker>();
-        services.AddScoped<IDeviceMessenger, SignalRDeviceMessenger>();
+        public IServiceCollection AddSignalRMessaging()
+        {
+            services.AddSignalR();
+            services.AddSingleton<IDeviceConnectionTracker, DeviceConnectionTracker>();
+            services.AddScoped<IDeviceMessenger, SignalRDeviceMessenger>();
 
-        return services;
+            return services;
+        }
     }
 
-    public static IEndpointRouteBuilder MapDeviceMessageHub(this IEndpointRouteBuilder endpoints)
+    extension(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHub<DeviceMessageHub>(nameof(DeviceMessageHub));
-        return endpoints;
+        public IEndpointRouteBuilder MapDeviceMessageHub()
+        {
+            endpoints.MapHub<DeviceMessageHub>(nameof(DeviceMessageHub));
+            return endpoints;
+        }
     }
 }

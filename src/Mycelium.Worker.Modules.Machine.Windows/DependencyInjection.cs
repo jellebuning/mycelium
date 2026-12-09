@@ -15,17 +15,20 @@ namespace Mycelium.Worker.Modules.Machine.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsMachine(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddMachineApi();
-        services.AddSingleton<IWorkerModule, DeviceInfoCollector>();
-        services.AddSingleton<IMemoryInfoProvider, MemoryInfoProvider>();
-        services.AddSingleton<IDeviceInfoReader, WindowsDeviceInfoReader>();
-        services.AddSingleton<IWorkerModule, RestartJob>();
-        services.AddSingleton<IDeviceRestarter>(provider 
-            => new ProcessDeviceRestarter(provider.GetRequiredService<IProcessRunner>(), "shutdown.exe", "/r /t 10 /c \"Restart requested from Mycelium\""));
-        services.AddSingleton<IWorkerModule, TimeSyncJob>();
-        services.AddSingleton<ITimeSynchronizer, WindowsTimeSynchronizer>();
-        return services;
+        public IServiceCollection AddWindowsMachine()
+        {
+            services.AddMachineApi();
+            services.AddSingleton<IWorkerModule, DeviceInfoCollector>();
+            services.AddSingleton<IMemoryInfoProvider, MemoryInfoProvider>();
+            services.AddSingleton<IDeviceInfoReader, WindowsDeviceInfoReader>();
+            services.AddSingleton<IWorkerModule, RestartJob>();
+            services.AddSingleton<IDeviceRestarter>(provider 
+                => new ProcessDeviceRestarter(provider.GetRequiredService<IProcessRunner>(), "shutdown.exe", "/r /t 10 /c \"Restart requested from Mycelium\""));
+            services.AddSingleton<IWorkerModule, TimeSyncJob>();
+            services.AddSingleton<ITimeSynchronizer, WindowsTimeSynchronizer>();
+            return services;
+        }
     }
 }

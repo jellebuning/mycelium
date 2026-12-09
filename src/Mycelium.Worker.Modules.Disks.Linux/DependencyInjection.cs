@@ -13,15 +13,18 @@ namespace Mycelium.Worker.Modules.Disks.Linux;
 
 public static class DependencyInjection
 {
-    /// <summary>Needs an <c>IProcessRunner</c> registered by the host.</summary>
-    public static IServiceCollection AddLinuxDisks(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddDisksApi();
-        services.AddSingleton<IWorkerModule, DiskCollector>();
-        services.AddSingleton<IDiskReader, LinuxDiskReader>();
-        services.AddSingleton<IWorkerModule, DiskCleanupJob>();
-        services.TryAddSingleton<IFileSystem, PhysicalFileSystem>();
-        services.AddSingleton<IDiskCleaner, LinuxDiskCleaner>();
-        return services;
+        /// <summary>Needs an <c>IProcessRunner</c> registered by the host.</summary>
+        public IServiceCollection AddLinuxDisks()
+        {
+            services.AddDisksApi();
+            services.AddSingleton<IWorkerModule, DiskCollector>();
+            services.AddSingleton<IDiskReader, LinuxDiskReader>();
+            services.AddSingleton<IWorkerModule, DiskCleanupJob>();
+            services.TryAddSingleton<IFileSystem, PhysicalFileSystem>();
+            services.AddSingleton<IDiskCleaner, LinuxDiskCleaner>();
+            return services;
+        }
     }
 }

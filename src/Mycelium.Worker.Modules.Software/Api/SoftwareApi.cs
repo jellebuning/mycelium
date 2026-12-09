@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Mycelium.Contracts.Dto.Device.Software;
 using Mycelium.Worker.Abstractions.Api;
 
@@ -8,7 +7,6 @@ internal sealed class SoftwareApi(HttpClient httpClient, IDeviceIdentity device)
 {
     public async Task UpdateSoftwareAsync(List<SoftwareDto> software, CancellationToken cancellationToken)
     {
-        var response = await httpClient.PutAsJsonAsync($"{device.DeviceId}/software", software, WorkerJson.Options, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await httpClient.PutJsonAsync($"{device.DeviceId}/software", software, cancellationToken);
     }
 }

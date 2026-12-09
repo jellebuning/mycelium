@@ -6,10 +6,13 @@ namespace Mycelium.Api.Features.Jobs;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddJobsFeature(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddScoped<JobDefinitionResolver>();
-        services.AddScoped<InterruptedRunSweep>();
-        return services;
+        public IServiceCollection AddJobsFeature()
+        {
+            services.AddScoped<JobDefinitionResolver>();
+            services.AddScoped<InterruptedRunSweep>();
+            return services;
+        }
     }
 }

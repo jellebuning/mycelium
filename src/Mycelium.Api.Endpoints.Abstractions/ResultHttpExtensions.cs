@@ -5,13 +5,16 @@ namespace Mycelium.Api.Endpoints.Abstractions;
 
 public static class ResultHttpExtensions
 {
-    public static IResult ToHttpResult<T>(this Result<T> result, int statusCode = StatusCodes.Status200OK) =>
-        result switch
-        {
-            Error error => ToProblem(error),
-            T value => TypedResults.Json(value, statusCode: statusCode),
-            _ => throw new InvalidOperationException("A default result holds neither a value nor an error.")
-        };
+    extension<T>(Result<T> result)
+    {
+        public IResult ToHttpResult(int statusCode = StatusCodes.Status200OK) =>
+            result switch
+            {
+                Error error => ToProblem(error),
+                T value => TypedResults.Json(value, statusCode: statusCode),
+                _ => throw new InvalidOperationException("A default result holds neither a value nor an error.")
+            };
+    }
 
     private static IResult ToProblem(Error error) =>
         error.Type switch

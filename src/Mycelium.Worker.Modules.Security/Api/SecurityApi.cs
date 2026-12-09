@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Mycelium.Contracts.Dto.Device.Security;
 using Mycelium.Worker.Abstractions.Api;
 
@@ -8,7 +7,6 @@ internal sealed class SecurityApi(HttpClient httpClient, IDeviceIdentity device)
 {
     public async Task UpdateSecurityAsync(SecurityDto security, CancellationToken cancellationToken)
     {
-        var response = await httpClient.PutAsJsonAsync($"{device.DeviceId}/security", security, WorkerJson.Options, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await httpClient.PutJsonAsync($"{device.DeviceId}/security", security, cancellationToken);
     }
 }

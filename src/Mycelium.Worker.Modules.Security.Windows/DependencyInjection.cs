@@ -11,14 +11,17 @@ namespace Mycelium.Worker.Modules.Security.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsSecurity(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSecurityApi();
-        services.AddSingleton<IWorkerModule, SecurityInfoCollector>();
-        services.AddSingleton<IFirewallSettingsReader, FirewallSettingsReader>();
-        services.AddSingleton<ISecurityInfoReader, WindowsSecurityInfoReader>();
-        services.AddSingleton<IWorkerModule, SecurityScanJob>();
-        services.AddSingleton<ISecurityScanner, WinDefenderScanner>();
-        return services;
+        public IServiceCollection AddWindowsSecurity()
+        {
+            services.AddSecurityApi();
+            services.AddSingleton<IWorkerModule, SecurityInfoCollector>();
+            services.AddSingleton<IFirewallSettingsReader, FirewallSettingsReader>();
+            services.AddSingleton<ISecurityInfoReader, WindowsSecurityInfoReader>();
+            services.AddSingleton<IWorkerModule, SecurityScanJob>();
+            services.AddSingleton<ISecurityScanner, WinDefenderScanner>();
+            return services;
+        }
     }
 }

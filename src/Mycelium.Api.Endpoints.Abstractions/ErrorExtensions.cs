@@ -5,10 +5,13 @@ namespace Mycelium.Api.Endpoints.Abstractions;
 
 public static class ErrorExtensions
 {
-    public static ProblemDetails CreateProblemDetails(this Error error, int status) => new()
+    extension(Error error)
     {
-        Title = error.Code,
-        Detail = error.Description,
-        Status = status
-    };
+        public ProblemDetails CreateProblemDetails(int status) => new()
+        {
+            Title = error.Code,
+            Detail = error.Description,
+            Status = status
+        };
+    }
 }

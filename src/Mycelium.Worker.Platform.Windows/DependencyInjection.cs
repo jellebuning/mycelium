@@ -8,10 +8,13 @@ namespace Mycelium.Worker.Platform.Windows;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWindowsPlatform(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.TryAddSingleton<IWmiQueryService, WmiQueryService>();
-        services.TryAddSingleton<IRegistryService, RegistryService>();
-        return services;
+        public IServiceCollection AddWindowsPlatform()
+        {
+            services.TryAddSingleton<IWmiQueryService, WmiQueryService>();
+            services.TryAddSingleton<IRegistryService, RegistryService>();
+            return services;
+        }
     }
 }

@@ -5,9 +5,12 @@ namespace Mycelium.Worker.Modules.Software;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddSoftwareApi(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddHttpClient<ISoftwareApi, SoftwareApi>();
-        return services;
+        public IServiceCollection AddSoftwareApi()
+        {
+            services.AddHttpClient<ISoftwareApi, SoftwareApi>();
+            return services;
+        }
     }
 }

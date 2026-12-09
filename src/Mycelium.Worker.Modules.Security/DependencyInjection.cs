@@ -5,9 +5,12 @@ namespace Mycelium.Worker.Modules.Security;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddSecurityApi(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddHttpClient<ISecurityApi, SecurityApi>();
-        return services;
+        public IServiceCollection AddSecurityApi()
+        {
+            services.AddHttpClient<ISecurityApi, SecurityApi>();
+            return services;
+        }
     }
 }

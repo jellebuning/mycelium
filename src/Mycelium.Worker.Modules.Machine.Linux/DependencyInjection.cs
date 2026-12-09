@@ -9,11 +9,14 @@ namespace Mycelium.Worker.Modules.Machine.Linux;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddLinuxMachine(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddSingleton<IWorkerModule, RestartJob>();
-        services.AddSingleton<IDeviceRestarter>(provider 
-            => new ProcessDeviceRestarter(provider.GetRequiredService<IProcessRunner>(), "shutdown", "-r +1 \"Restart requested from Mycelium\""));
-        return services;
+        public IServiceCollection AddLinuxMachine()
+        {
+            services.AddSingleton<IWorkerModule, RestartJob>();
+            services.AddSingleton<IDeviceRestarter>(provider 
+                => new ProcessDeviceRestarter(provider.GetRequiredService<IProcessRunner>(), "shutdown", "-r +1 \"Restart requested from Mycelium\""));
+            return services;
+        }
     }
 }

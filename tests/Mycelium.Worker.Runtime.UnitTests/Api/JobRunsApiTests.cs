@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.Json;
 using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Contracts.Dto.Device.Jobs;
-using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Runtime.Api;
 using Mycelium.Worker.Testing;
 
@@ -37,7 +36,7 @@ public class JobRunsApiTests
         var request = handler.Requests.Single();
         Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
         Assert.That(request.Path, Is.EqualTo("/api/v1/devices/4/disk-cleanup/result"));
-        var body = JsonSerializer.Deserialize<JobRunReportDto<DiskCleanupResultDto>>(request.Body, WorkerJson.Options)!;
+        var body = JsonSerializer.Deserialize<JobRunReportDto<DiskCleanupResultDto>>(request.Body, JsonSerializerOptions.Web)!;
         Assert.That(body.RunId, Is.EqualTo(9));
         Assert.That(body.Result.Targets.Single().Errors, Is.EqualTo(new[] { "warning" }));
     }

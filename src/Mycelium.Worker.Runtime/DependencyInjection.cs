@@ -11,15 +11,18 @@ namespace Mycelium.Worker.Runtime;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddWorkerRuntime(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.TryAddSingleton<IProcessRunner, ProcessRunner>();
-        services.AddHttpClient<IJobDefinitionsApi, JobDefinitionsApi>();
-        services.AddHttpClient<IJobRunsApi, JobRunsApi>();
-        services.AddHttpClient<IModuleStatusApi, ModuleStatusApi>();
-        services.AddSingleton<ModuleRunner>();
-        services.AddSingleton<ICommandDispatcher, CommandDispatcher>();
-        services.AddHostedService<WorkerScheduler>();
-        return services;
+        public IServiceCollection AddWorkerRuntime()
+        {
+            services.TryAddSingleton<IProcessRunner, ProcessRunner>();
+            services.AddHttpClient<IJobDefinitionsApi, JobDefinitionsApi>();
+            services.AddHttpClient<IJobRunsApi, JobRunsApi>();
+            services.AddHttpClient<IModuleStatusApi, ModuleStatusApi>();
+            services.AddSingleton<ModuleRunner>();
+            services.AddSingleton<ICommandDispatcher, CommandDispatcher>();
+            services.AddHostedService<WorkerScheduler>();
+            return services;
+        }
     }
 }

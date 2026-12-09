@@ -12,23 +12,26 @@ namespace Mycelium.Worker.Hosting;
 /// <summary>Registers, per OS, the modules that have an implementation for it. A module that is not registered does not run.</summary>
 public static class WorkerModules
 {
-    public static IServiceCollection AddWorkerModules(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        if (OperatingSystem.IsWindows())
+        public IServiceCollection AddWorkerModules()
         {
-            services.AddWindowsPlatform()
-                .AddWindowsDisks()
-                .AddWindowsSecurity()
-                .AddWindowsSoftware()
-                .AddWindowsMachine()
-                .AddAnyDeskAccess();
-        }
-        else if (OperatingSystem.IsLinux())
-        {
-            services.AddLinuxDisks()
-                .AddLinuxMachine();
-        }
+            if (OperatingSystem.IsWindows())
+            {
+                services.AddWindowsPlatform()
+                    .AddWindowsDisks()
+                    .AddWindowsSecurity()
+                    .AddWindowsSoftware()
+                    .AddWindowsMachine()
+                    .AddAnyDeskAccess();
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                services.AddLinuxDisks()
+                    .AddLinuxMachine();
+            }
 
-        return services;
+            return services;
+        }
     }
 }
