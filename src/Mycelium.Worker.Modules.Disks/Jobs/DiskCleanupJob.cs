@@ -15,15 +15,6 @@ public sealed class DiskCleanupJob(IDiskCleaner cleaner) : Job<DiskCleanupResult
 
     public override string Key => "disk-cleanup";
 
-    public override async Task<DiskCleanupResultDto> RunAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await cleaner.Clean(Options, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return new DiskCleanupResultDto([new DiskCleanupTargetDto("cleanup", 0, 0, 0, [ex.Message])]);
-        }
-    }
+    public override Task<DiskCleanupResultDto> RunAsync(CancellationToken cancellationToken) =>
+        cleaner.Clean(Options, cancellationToken);
 }

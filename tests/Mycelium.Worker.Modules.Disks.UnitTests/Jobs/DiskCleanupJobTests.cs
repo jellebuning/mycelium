@@ -30,16 +30,14 @@ public class DiskCleanupJobTests
     }
 
     [Test]
-    public async Task Run_CleanerThrows_ReturnsTheErrorAsATargetInsteadOfThrowing()
+    public async Task Run_CleanerThrows_PropagatesSoTheRunIsReportedAsFailed()
     {
         cleaner.Clean(Arg.Any<DiskCleanupOptions>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<DiskCleanupResultDto>(new InvalidOperationException("boom")));
 
-        var result = await new DiskCleanupJob(cleaner).RunAsync(CancellationToken.None);
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => new DiskCleanupJob(cleaner).RunAsync(CancellationToken.None));
 
-        var target = result.Targets.Single();
-        Assert.That(target.Target, Is.EqualTo("cleanup"));
-        Assert.That(target.Errors.Single(), Is.EqualTo("boom"));
+        Assert.That(exception!.Message, Is.EqualTo("boom"));
     }
 
     [Test]
