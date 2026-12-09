@@ -13,22 +13,22 @@ public sealed class AnyDeskService(IProcessRunner processRunner, IServiceControl
 
     public bool IsRunning => serviceController.Status == ServiceControllerStatus.Running;
 
-    public ConnectionDetails Start()
+    public async Task<ConnectionDetails> StartAsync(CancellationToken cancellationToken)
     {
         if (serviceController.Status != ServiceControllerStatus.Running)
         {
             serviceController.Start();
         }
 
-        serviceController.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(7.5));
+        await serviceController.WaitForStatusAsync(ServiceControllerStatus.Running, TimeSpan.FromSeconds(7.5), cancellationToken);
 
         using var idProcess = processRunner.Start(PowershellExe, $"&'{ExecutablePath}'  --get-id | ForEach-Object {{ Write-Host $_ }}");
-        var id = idProcess.ReadLine() ?? throw new InvalidOperationException("AnyDesk id not found");
+        var id = await idProcess.ReadLineAsync(cancellationToken) ?? throw new InvalidOperationException("AnyDesk id not found");
 
         return new ConnectionDetails { Id = id };
     }
 
-    public void Stop()
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
         if (serviceController.Status != ServiceControllerStatus.Running)
         {
@@ -36,6 +36,6 @@ public sealed class AnyDeskService(IProcessRunner processRunner, IServiceControl
         }
 
         serviceController.Stop();
-        serviceController.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(7.5));
+        await serviceController.WaitForStatusAsync(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(7.5), cancellationToken);
     }
 }

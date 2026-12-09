@@ -10,5 +10,5 @@ public sealed class DiskCollector(IDiskReader reader, IDisksApi api) : ICollecto
     public string Key => "disk";
 
     public async Task CollectAsync(CancellationToken cancellationToken)
-        => await api.UpdateDisksAsync(reader.Read(), cancellationToken);
+        => await api.UpdateDisksAsync(await reader.ReadAsync(cancellationToken), cancellationToken);
 }

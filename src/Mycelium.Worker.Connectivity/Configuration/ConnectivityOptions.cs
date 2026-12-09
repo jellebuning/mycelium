@@ -2,8 +2,6 @@ namespace Mycelium.Worker.Connectivity.Configuration;
 
 public sealed class ConnectivityOptions
 {
-    public static string DefaultCredentialsPath => Path.Combine(AppContext.BaseDirectory, "credentials.json");
-
     public required Uri ApiBaseAddress { get; init; }
 
     public required Guid OrganisationHash { get; init; }
@@ -11,7 +9,7 @@ public sealed class ConnectivityOptions
     public string DeviceName { get; init; } = Environment.MachineName;
 
     /// <summary>Where the device credentials are stored. Plaintext for now (deferred, see docs).</summary>
-    public required string CredentialsPath { get; init; }
+    public string CredentialsPath { get; set; } = Path.Combine(AppContext.BaseDirectory, "credentials.json");
 
     public TimeSpan HeartbeatInterval { get; init; } = TimeSpan.FromMinutes(1);
 

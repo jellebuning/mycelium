@@ -7,24 +7,31 @@ namespace Mycelium.Worker.Modules.Disks.Linux.Reading;
 
 public sealed class LinuxDiskReader(IProcessRunner processRunner) : IDiskReader
 {
-    public List<DiskDto> Read()
+    public async Task<List<DiskDto>> ReadAsync(CancellationToken cancellationToken)
     {
         var mountLines = TryReadMountLines();
         var healthByParentDisk = new Dictionary<string, string?>();
+        var disks = new List<DiskDto>();
 
-        return DriveInfo.GetDrives()
-            .Where(drive => drive.IsReady)
-            .Select(drive => (Drive: drive, Device: mountLines is null ? null : FindDeviceForMountPoint(mountLines, drive.Name)))
-            .Where(x => mountLines is null || IsBlockDevice(x.Device))
-            .Select(x => new DiskDto
+        foreach (var drive in DriveInfo.GetDrives().Where(drive => drive.IsReady))
+        {
+            var device = mountLines is null ? null : FindDeviceForMountPoint(mountLines, drive.Name);
+            if (mountLines is not null && !IsBlockDevice(device))
             {
-                Name = x.Drive.Name,
-                Size = x.Drive.TotalSize,
-                Used = x.Drive.TotalSize - x.Drive.TotalFreeSpace,
-                IsOsDisk = x.Drive.Name == "/",
-                HealthStatus = x.Device is null ? null : TryGetHealthStatus(x.Device, healthByParentDisk)
-            })
-            .ToList();
+                continue;
+            }
+
+            disks.Add(new DiskDto
+            {
+                Name = drive.Name,
+                Size = drive.TotalSize,
+                Used = drive.TotalSize - drive.TotalFreeSpace,
+                IsOsDisk = drive.Name == "/",
+                HealthStatus = device is null ? null : await TryGetHealthStatusAsync(device, healthByParentDisk, cancellationToken)
+            });
+        }
+
+        return disks;
     }
 
     internal static bool IsBlockDevice(string? device)
@@ -46,32 +53,32 @@ public sealed class LinuxDiskReader(IProcessRunner processRunner) : IDiskReader
         }
     }
 
-    private string? TryGetHealthStatus(string device, Dictionary<string, string?> healthByParentDisk)
+    private async Task<string?> TryGetHealthStatusAsync(string device, Dictionary<string, string?> healthByParentDisk, CancellationToken cancellationToken)
     {
         try
         {
-            return GetHealthForDevice(device, healthByParentDisk);
+            return await GetHealthForDeviceAsync(device, healthByParentDisk, cancellationToken);
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return null;
         }
     }
 
-    internal string? GetHealthForDevice(string device)
+    internal Task<string?> GetHealthForDeviceAsync(string device, CancellationToken cancellationToken)
     {
-        return GetHealthForDevice(device, new Dictionary<string, string?>());
+        return GetHealthForDeviceAsync(device, new Dictionary<string, string?>(), cancellationToken);
     }
 
-    internal string? GetHealthForDevice(string device, Dictionary<string, string?> healthByParentDisk)
+    internal async Task<string?> GetHealthForDeviceAsync(string device, Dictionary<string, string?> healthByParentDisk, CancellationToken cancellationToken)
     {
-        var parentDisk = GetParentDisk(device);
+        var parentDisk = await GetParentDiskAsync(device, cancellationToken);
         if (healthByParentDisk.TryGetValue(parentDisk, out var cachedHealth))
         {
             return cachedHealth;
         }
 
-        var health = ParseSmartctlHealth(RunProcess("smartctl", $"-a -j {parentDisk}"));
+        var health = ParseSmartctlHealth(await RunProcessAsync("smartctl", $"-a -j {parentDisk}", cancellationToken));
         healthByParentDisk[parentDisk] = health;
         return health;
     }
@@ -109,17 +116,17 @@ public sealed class LinuxDiskReader(IProcessRunner processRunner) : IDiskReader
         return null;
     }
 
-    internal string GetParentDisk(string device)
+    internal async Task<string> GetParentDiskAsync(string device, CancellationToken cancellationToken)
     {
-        var parentName = RunProcess("lsblk", $"-no pkname {device}").Trim();
+        var parentName = (await RunProcessAsync("lsblk", $"-no pkname {device}", cancellationToken)).Trim();
         return string.IsNullOrEmpty(parentName) ? device : $"/dev/{parentName}";
     }
 
-    private string RunProcess(string fileName, string arguments)
+    private async Task<string> RunProcessAsync(string fileName, string arguments, CancellationToken cancellationToken)
     {
         using var handle = processRunner.Start(fileName, arguments);
-        var output = handle.ReadToEnd();
-        handle.WaitForExit();
+        var output = await handle.ReadToEndAsync(cancellationToken);
+        await handle.WaitForExitAsync(cancellationToken);
         return output;
     }
 }

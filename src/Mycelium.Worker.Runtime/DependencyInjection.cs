@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Mycelium.Worker.Abstractions.Commands;
 using Mycelium.Worker.Abstractions.Processes;
 using Mycelium.Worker.Runtime.Api;
+using Mycelium.Worker.Runtime.Execution;
 using Mycelium.Worker.Runtime.Processes;
 using Mycelium.Worker.Runtime.Scheduling;
 
@@ -15,9 +17,9 @@ public static class DependencyInjection
         services.AddHttpClient<IJobDefinitionsApi, JobDefinitionsApi>();
         services.AddHttpClient<IJobRunsApi, JobRunsApi>();
         services.AddHttpClient<IModuleStatusApi, ModuleStatusApi>();
-        services.AddSingleton<WorkerScheduler>();
-        services.AddSingleton<ICommandDispatcher>(sp => sp.GetRequiredService<WorkerScheduler>());
-        services.AddHostedService(sp => sp.GetRequiredService<WorkerScheduler>());
+        services.AddSingleton<ModuleRunner>();
+        services.AddSingleton<ICommandDispatcher, CommandDispatcher>();
+        services.AddHostedService<WorkerScheduler>();
         return services;
     }
 }

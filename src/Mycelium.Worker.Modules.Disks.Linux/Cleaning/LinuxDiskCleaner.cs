@@ -5,7 +5,7 @@ using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
 namespace Mycelium.Worker.Modules.Disks.Linux.Cleaning;
 
-public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner processRunner) : IDiskCleaner
+public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner processRunner, TimeProvider timeProvider) : IDiskCleaner
 {
     private static readonly string[] TemporaryDirectories = ["/tmp", "/var/tmp"];
     private static readonly string[] ProtectedSuffixes = [".sock", ".socket", ".pid", ".lock"];
@@ -15,7 +15,7 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
     {
         var targets = new List<DiskCleanupTargetDto>();
         var cleaner = new DirectoryCleaner(fileSystem, IsProtected);
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         foreach (var root in TemporaryDirectories)
         {
@@ -63,7 +63,7 @@ public sealed class LinuxDiskCleaner(IFileSystem fileSystem, IProcessRunner proc
         try
         {
             using var process = processRunner.Start(fileName, arguments);
-            process.ReadToEnd();
+            await process.ReadToEndAsync(cancellationToken);
             await process.WaitForExitAsync(cancellationToken);
             if (process.ExitCode != 0)
             {

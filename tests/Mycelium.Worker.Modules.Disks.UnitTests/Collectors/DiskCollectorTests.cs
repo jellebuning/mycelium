@@ -19,7 +19,7 @@ public class DiskCollectorTests
     {
         var disks = new List<DiskDto> { new() { Name = "C:" } };
         var reader = Substitute.For<IDiskReader>();
-        reader.Read().Returns(disks);
+        reader.ReadAsync(Arg.Any<CancellationToken>()).Returns(disks);
         var api = Substitute.For<IDisksApi>();
         var collector = new DiskCollector(reader, api);
 

@@ -26,12 +26,13 @@ try
     var apiAddress = builder.Configuration.GetConnectionString("Api") ?? throw new InvalidOperationException("Api configuration not found.");
 
     // Connectivity first: its registration service must start before the runtime asks for definitions.
-    builder.Services.AddWorkerConnectivity(new ConnectivityOptions
+    var connectivity = new ConnectivityOptions
     {
         ApiBaseAddress = new Uri(apiAddress),
-        OrganisationHash = organisationHash,
-        CredentialsPath = builder.Configuration["Worker:CredentialsPath"] ?? ConnectivityOptions.DefaultCredentialsPath
-    });
+        OrganisationHash = organisationHash
+    };
+    builder.Configuration.GetSection("Worker").Bind(connectivity);
+    builder.Services.AddWorkerConnectivity(connectivity);
     builder.Services.AddWorkerModules();
     builder.Services.AddWorkerRuntime();
 

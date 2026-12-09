@@ -1,4 +1,4 @@
-﻿using Mycelium.Contracts.Dto.Device.Jobs;
+using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Jobs;
 using Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 
@@ -8,10 +8,10 @@ public sealed class RestartJob(IDeviceRestarter restarter) : Job<RestartResultDt
 {
     public override string Key => "restart";
 
-    public override Task<RestartResultDto> RunAsync(CancellationToken cancellationToken)
+    public override async Task<RestartResultDto> RunAsync(CancellationToken cancellationToken)
     {
         // The restart is scheduled with a delay, so the result is reported before the device goes down.
-        restarter.ScheduleRestart();
-        return Task.FromResult(new RestartResultDto());
+        await restarter.ScheduleRestartAsync(cancellationToken);
+        return new RestartResultDto();
     }
 }

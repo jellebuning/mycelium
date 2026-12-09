@@ -9,11 +9,11 @@ namespace Mycelium.Worker.Modules.Access.UnitTests.AnyDesk;
 public class AnyDeskServiceTests
 {
     [Test]
-    public void Start_ServiceAlreadyRunning_DoesNotCallStart()
+    public async Task Start_ServiceAlreadyRunning_DoesNotCallStart()
     {
         var processRunner = Substitute.For<IProcessRunner>();
         var processHandle = Substitute.For<IProcessHandle>();
-        processHandle.ReadLine().Returns("connection-id-1");
+        processHandle.ReadLineAsync(Arg.Any<CancellationToken>()).Returns("connection-id-1");
         processRunner.Start(Arg.Any<string>(), Arg.Any<string>()).Returns(processHandle);
 
         var serviceController = Substitute.For<IServiceControllerWrapper>();
@@ -21,19 +21,19 @@ public class AnyDeskServiceTests
 
         var service = new AnyDeskService(processRunner, serviceController);
 
-        var result = service.Start();
+        var result = await service.StartAsync(CancellationToken.None);
 
         serviceController.DidNotReceive().Start();
-        serviceController.Received(1).WaitForStatus(ServiceControllerStatus.Running, Arg.Any<TimeSpan>());
+        await serviceController.Received(1).WaitForStatusAsync(ServiceControllerStatus.Running, Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
         Assert.That(result.Id, Is.EqualTo("connection-id-1"));
     }
 
     [Test]
-    public void Start_ServiceStopped_CallsStartBeforeWaiting()
+    public async Task Start_ServiceStopped_CallsStartBeforeWaiting()
     {
         var processRunner = Substitute.For<IProcessRunner>();
         var processHandle = Substitute.For<IProcessHandle>();
-        processHandle.ReadLine().Returns("connection-id-2");
+        processHandle.ReadLineAsync(Arg.Any<CancellationToken>()).Returns("connection-id-2");
         processRunner.Start(Arg.Any<string>(), Arg.Any<string>()).Returns(processHandle);
 
         var serviceController = Substitute.For<IServiceControllerWrapper>();
@@ -41,19 +41,19 @@ public class AnyDeskServiceTests
 
         var service = new AnyDeskService(processRunner, serviceController);
 
-        var result = service.Start();
+        var result = await service.StartAsync(CancellationToken.None);
 
         serviceController.Received(1).Start();
-        serviceController.Received(1).WaitForStatus(ServiceControllerStatus.Running, Arg.Any<TimeSpan>());
+        await serviceController.Received(1).WaitForStatusAsync(ServiceControllerStatus.Running, Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
         Assert.That(result.Id, Is.EqualTo("connection-id-2"));
     }
 
     [Test]
-    public void Start_NoIdReturned_Throws()
+    public async Task Start_NoIdReturned_Throws()
     {
         var processRunner = Substitute.For<IProcessRunner>();
         var processHandle = Substitute.For<IProcessHandle>();
-        processHandle.ReadLine().Returns((string?)null);
+        processHandle.ReadLineAsync(Arg.Any<CancellationToken>()).Returns((string?)null);
         processRunner.Start(Arg.Any<string>(), Arg.Any<string>()).Returns(processHandle);
 
         var serviceController = Substitute.For<IServiceControllerWrapper>();
@@ -61,12 +61,12 @@ public class AnyDeskServiceTests
 
         var service = new AnyDeskService(processRunner, serviceController);
 
-        var ex = Assert.Throws<InvalidOperationException>(() => service.Start())!;
+        var ex = (await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None)))!;
         Assert.That(ex.Message, Is.EqualTo("AnyDesk id not found"));
     }
 
     [Test]
-    public void Stop_ServiceAlreadyStopped_DoesNothing()
+    public async Task Stop_ServiceAlreadyStopped_DoesNothing()
     {
         var processRunner = Substitute.For<IProcessRunner>();
         var serviceController = Substitute.For<IServiceControllerWrapper>();
@@ -74,14 +74,14 @@ public class AnyDeskServiceTests
 
         var service = new AnyDeskService(processRunner, serviceController);
 
-        service.Stop();
+        await service.StopAsync(CancellationToken.None);
 
         serviceController.DidNotReceive().Stop();
-        serviceController.DidNotReceive().WaitForStatus(Arg.Any<ServiceControllerStatus>(), Arg.Any<TimeSpan>());
+        await serviceController.DidNotReceive().WaitForStatusAsync(Arg.Any<ServiceControllerStatus>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
     }
 
     [Test]
-    public void Stop_ServiceRunning_StopsAndWaits()
+    public async Task Stop_ServiceRunning_StopsAndWaits()
     {
         var processRunner = Substitute.For<IProcessRunner>();
         var serviceController = Substitute.For<IServiceControllerWrapper>();
@@ -89,10 +89,10 @@ public class AnyDeskServiceTests
 
         var service = new AnyDeskService(processRunner, serviceController);
 
-        service.Stop();
+        await service.StopAsync(CancellationToken.None);
 
         serviceController.Received(1).Stop();
-        serviceController.Received(1).WaitForStatus(ServiceControllerStatus.Stopped, Arg.Any<TimeSpan>());
+        await serviceController.Received(1).WaitForStatusAsync(ServiceControllerStatus.Stopped, Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
     }
 
     [TestCase(ServiceControllerStatus.Running, true)]

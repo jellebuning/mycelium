@@ -5,7 +5,7 @@ public interface IRemoteAccessService
 {
     bool IsRunning { get; }
 
-    ConnectionDetails Start();
+    Task<ConnectionDetails> StartAsync(CancellationToken cancellationToken);
 
-    void Stop();
+    Task StopAsync(CancellationToken cancellationToken);
 }

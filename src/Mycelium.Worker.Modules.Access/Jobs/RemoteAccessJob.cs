@@ -8,9 +8,9 @@ public sealed class RemoteAccessJob(IRemoteAccessService service) : Job<RemoteAc
 {
     public override string Key => "remote-access";
 
-    public override Task<RemoteAccessResultDto> RunAsync(CancellationToken cancellationToken)
+    public override async Task<RemoteAccessResultDto> RunAsync(CancellationToken cancellationToken)
     {
-        var connection = service.Start();
-        return Task.FromResult(new RemoteAccessResultDto(connection.Id));
+        var connection = await service.StartAsync(cancellationToken);
+        return new RemoteAccessResultDto(connection.Id);
     }
 }

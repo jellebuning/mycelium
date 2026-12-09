@@ -22,10 +22,10 @@ public class LinuxDiskCleanerTests
         fileSystem.GetEntries(Arg.Any<string>()).Returns([]);
         process = Substitute.For<IProcessHandle>();
         process.ExitCode.Returns(0);
-        process.ReadToEnd().Returns(string.Empty);
+        process.ReadToEndAsync(Arg.Any<CancellationToken>()).Returns(string.Empty);
         processRunner = Substitute.For<IProcessRunner>();
         processRunner.Start(Arg.Any<string>(), Arg.Any<string>()).Returns(process);
-        cleaner = new LinuxDiskCleaner(fileSystem, processRunner);
+        cleaner = new LinuxDiskCleaner(fileSystem, processRunner, TimeProvider.System);
     }
 
     [Test]

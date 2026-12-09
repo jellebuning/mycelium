@@ -23,7 +23,8 @@ public static class DependencyInjection
         services.AddSingleton<IDiskCleaner>(provider => new WindowsDiskCleaner(
             provider.GetRequiredService<IFileSystem>(),
             Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-            Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) ?? string.Empty));
+            Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) ?? string.Empty,
+            provider.GetRequiredService<TimeProvider>()));
         return services;
     }
 }

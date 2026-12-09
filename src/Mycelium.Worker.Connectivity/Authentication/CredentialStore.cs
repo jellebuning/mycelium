@@ -9,6 +9,7 @@ namespace Mycelium.Worker.Connectivity.Authentication;
 internal sealed class CredentialStore(ConnectivityOptions options)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
 
     public DeviceTokenResponse? Current { get; private set; }
 
@@ -37,11 +38,43 @@ internal sealed class CredentialStore(ConnectivityOptions options)
         }
     }
 
-    public Task SaveTokensAsync(TokenDto tokens)
+    /// <summary>
+    /// Gets new tokens for a call the API rejected as expired. Callers that were rejected at the same time share one
+    /// refresh: the first asks the API, the others find the tokens already replaced and use those.
+    /// </summary>
+    public async Task<DeviceTokenResponse> RefreshAsync(
+        string rejectedAccessToken,
+        Func<DeviceTokenResponse, Task<TokenDto>> requestTokens,
+        CancellationToken cancellationToken)
+    {
+        await _refreshGate.WaitAsync(cancellationToken);
+        try
+        {
+            var current = Current ?? throw new InvalidOperationException("No credentials in storage.");
+            if (current.AccessToken != rejectedAccessToken)
+            {
+                return current;
+            }
+
+            await SaveTokensAsync(await requestTokens(current));
+            return Current!;
+        }
+        finally
+        {
+            _refreshGate.Release();
+        }
+    }
+
+    // The credentials are replaced, not changed, so a reader never sees a new access token next to an old refresh token.
+    private Task SaveTokensAsync(TokenDto tokens)
     {
         var current = Current ?? throw new InvalidOperationException("No credentials in storage.");
-        current.AccessToken = tokens.AccessToken;
-        current.RefreshToken = tokens.RefreshToken;
-        return SaveAsync(current);
+        return SaveAsync(new DeviceTokenResponse
+        {
+            Id = current.Id,
+            OrganisationId = current.OrganisationId,
+            AccessToken = tokens.AccessToken,
+            RefreshToken = tokens.RefreshToken
+        });
     }
 }

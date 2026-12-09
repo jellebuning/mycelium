@@ -16,36 +16,36 @@ public class LinuxDiskReaderTests
     private static IProcessHandle CreateHandle(string output)
     {
         var handle = Substitute.For<IProcessHandle>();
-        handle.ReadToEnd().Returns(output);
+        handle.ReadToEndAsync(Arg.Any<CancellationToken>()).Returns(output);
         return handle;
     }
 
     [Test]
-    public void GetParentDisk_LsblkReturnsParentName_ReturnsDevPrefixedName()
+    public async Task GetParentDisk_LsblkReturnsParentName_ReturnsDevPrefixedName()
     {
         var (retriever, processRunner) = CreateRetriever();
         var lsblkHandle = CreateHandle("sda\n");
         processRunner.Start("lsblk", "-no pkname /dev/sda1").Returns(lsblkHandle);
 
-        var result = retriever.GetParentDisk("/dev/sda1");
+        var result = await retriever.GetParentDiskAsync("/dev/sda1", CancellationToken.None);
 
         Assert.That(result, Is.EqualTo("/dev/sda"));
     }
 
     [Test]
-    public void GetParentDisk_LsblkReturnsEmpty_ReturnsOriginalDevice()
+    public async Task GetParentDisk_LsblkReturnsEmpty_ReturnsOriginalDevice()
     {
         var (retriever, processRunner) = CreateRetriever();
         var lsblkHandle = CreateHandle(string.Empty);
         processRunner.Start("lsblk", "-no pkname /dev/sda").Returns(lsblkHandle);
 
-        var result = retriever.GetParentDisk("/dev/sda");
+        var result = await retriever.GetParentDiskAsync("/dev/sda", CancellationToken.None);
 
         Assert.That(result, Is.EqualTo("/dev/sda"));
     }
 
     [Test]
-    public void GetHealthForDevice_SmartctlReportsPassed_ReturnsOk()
+    public async Task GetHealthForDevice_SmartctlReportsPassed_ReturnsOk()
     {
         var (retriever, processRunner) = CreateRetriever();
         var lsblkHandle = CreateHandle("sda\n");
@@ -53,13 +53,13 @@ public class LinuxDiskReaderTests
         processRunner.Start("lsblk", "-no pkname /dev/sda1").Returns(lsblkHandle);
         processRunner.Start("smartctl", "-a -j /dev/sda").Returns(smartctlHandle);
 
-        var result = retriever.GetHealthForDevice("/dev/sda1");
+        var result = await retriever.GetHealthForDeviceAsync("/dev/sda1", CancellationToken.None);
 
         Assert.That(result, Is.EqualTo("OK"));
     }
 
     [Test]
-    public void GetHealthForDevice_SmartctlReportsFailing_ReturnsFailing()
+    public async Task GetHealthForDevice_SmartctlReportsFailing_ReturnsFailing()
     {
         var (retriever, processRunner) = CreateRetriever();
         var lsblkHandle = CreateHandle("sda\n");
@@ -67,13 +67,13 @@ public class LinuxDiskReaderTests
         processRunner.Start("lsblk", "-no pkname /dev/sda1").Returns(lsblkHandle);
         processRunner.Start("smartctl", "-a -j /dev/sda").Returns(smartctlHandle);
 
-        var result = retriever.GetHealthForDevice("/dev/sda1");
+        var result = await retriever.GetHealthForDeviceAsync("/dev/sda1", CancellationToken.None);
 
         Assert.That(result, Is.EqualTo("Failing"));
     }
 
     [Test]
-    public void GetHealthForDevice_SmartctlReturnsNoOutput_ReturnsNull()
+    public async Task GetHealthForDevice_SmartctlReturnsNoOutput_ReturnsNull()
     {
         var (retriever, processRunner) = CreateRetriever();
         var lsblkHandle = CreateHandle("sda\n");
@@ -81,7 +81,7 @@ public class LinuxDiskReaderTests
         processRunner.Start("lsblk", "-no pkname /dev/sda1").Returns(lsblkHandle);
         processRunner.Start("smartctl", "-a -j /dev/sda").Returns(smartctlHandle);
 
-        var result = retriever.GetHealthForDevice("/dev/sda1");
+        var result = await retriever.GetHealthForDeviceAsync("/dev/sda1", CancellationToken.None);
 
         Assert.That(result, Is.Null);
     }
@@ -197,7 +197,7 @@ public class LinuxDiskReaderTests
     }
 
     [Test]
-    public void GetHealthForDevice_PartitionsOnSameDisk_RunSmartctlOnce()
+    public async Task GetHealthForDevice_PartitionsOnSameDisk_RunSmartctlOnce()
     {
         var (retriever, processRunner) = CreateRetriever();
         processRunner.Start("lsblk", "-no pkname /dev/sda1").Returns(_ => CreateHandle("sda\n"));
@@ -205,8 +205,8 @@ public class LinuxDiskReaderTests
         processRunner.Start("smartctl", "-a -j /dev/sda").Returns(_ => CreateHandle("""{"smart_status":{"passed":true}}"""));
         var cache = new Dictionary<string, string?>();
 
-        var first = retriever.GetHealthForDevice("/dev/sda1", cache);
-        var second = retriever.GetHealthForDevice("/dev/sda2", cache);
+        var first = await retriever.GetHealthForDeviceAsync("/dev/sda1", cache, CancellationToken.None);
+        var second = await retriever.GetHealthForDeviceAsync("/dev/sda2", cache, CancellationToken.None);
 
         Assert.That(first, Is.EqualTo("OK"));
         Assert.That(second, Is.EqualTo("OK"));

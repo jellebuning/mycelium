@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Mycelium.Contracts.Dto.Auth;
+using Mycelium.Contracts.Dto.Device.Registration;
 using Mycelium.Worker.Connectivity.Configuration;
 
 namespace Mycelium.Worker.Connectivity.Authentication;
@@ -30,26 +31,23 @@ internal sealed class AuthenticationDelegatingHandler(CredentialStore credential
             return response;
         }
 
-        var tokens = await RefreshAsync(cancellationToken);
+        var tokens = await credentials.RefreshAsync(current.AccessToken, stale => RequestTokensAsync(stale, cancellationToken), cancellationToken);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
         return await base.SendAsync(request, cancellationToken);
     }
 
-    private async Task<TokenDto> RefreshAsync(CancellationToken cancellationToken)
+    private async Task<TokenDto> RequestTokensAsync(DeviceTokenResponse stale, CancellationToken cancellationToken)
     {
-        var current = credentials.Current!;
         var refresh = new HttpRequestMessage(HttpMethod.Post, new Uri(options.ApiBaseAddress, "api/v1/auth/refresh"))
         {
-            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", current.AccessToken) },
-            Content = JsonContent.Create(new { current.AccessToken, current.RefreshToken })
+            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", stale.AccessToken) },
+            Content = JsonContent.Create(new { stale.AccessToken, stale.RefreshToken })
         };
 
         var response = await base.SendAsync(refresh, cancellationToken);
         response.EnsureSuccessStatusCode();
 
-        var tokens = await response.Content.ReadFromJsonAsync<TokenDto>(cancellationToken)
-                     ?? throw new InvalidOperationException("The API returned no tokens.");
-        await credentials.SaveTokensAsync(tokens);
-        return tokens;
+        return await response.Content.ReadFromJsonAsync<TokenDto>(cancellationToken)
+               ?? throw new InvalidOperationException("The API returned no tokens.");
     }
 }

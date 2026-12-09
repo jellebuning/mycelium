@@ -7,5 +7,5 @@ public interface IServiceControllerWrapper
     ServiceControllerStatus Status { get; }
     void Start();
     void Stop();
-    void WaitForStatus(ServiceControllerStatus status, TimeSpan timeout);
+    Task WaitForStatusAsync(ServiceControllerStatus status, TimeSpan timeout, CancellationToken cancellationToken);
 }

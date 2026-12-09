@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Mycelium.Contracts.DeviceMessages;
+using Mycelium.Worker.Abstractions.Commands;
 using Mycelium.Worker.Connectivity.Authentication;
 using Mycelium.Worker.Connectivity.Configuration;
-using Mycelium.Worker.Runtime.Scheduling;
 
 namespace Mycelium.Worker.Connectivity.Commands;
 

@@ -21,14 +21,14 @@ public class RestartJobTests
         var result = await new RestartJob(restarter).RunAsync(CancellationToken.None);
 
         Assert.That(result, Is.InstanceOf<RestartResultDto>());
-        restarter.Received(1).ScheduleRestart();
+        await restarter.Received(1).ScheduleRestartAsync(Arg.Any<CancellationToken>());
     }
 
     [Test]
     public void Run_WhenSchedulingFails_Throws()
     {
         var restarter = Substitute.For<IDeviceRestarter>();
-        restarter.When(r => r.ScheduleRestart()).Do(_ => throw new InvalidOperationException("denied"));
+        restarter.ScheduleRestartAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(new InvalidOperationException("denied")));
 
         Assert.That(() => new RestartJob(restarter).RunAsync(CancellationToken.None), Throws.InvalidOperationException);
     }

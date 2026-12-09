@@ -17,7 +17,7 @@ public class RemoteAccessJobTests
     public async Task Run_ReturnsTheConnectionId()
     {
         var service = Substitute.For<IRemoteAccessService>();
-        service.Start().Returns(new ConnectionDetails { Id = "123 456 789" });
+        service.StartAsync(Arg.Any<CancellationToken>()).Returns(new ConnectionDetails { Id = "123 456 789" });
 
         var result = await new RemoteAccessJob(service).RunAsync(CancellationToken.None);
 

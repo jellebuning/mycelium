@@ -13,5 +13,7 @@ public sealed class ServiceControllerWrapper(string serviceName) : IServiceContr
 
     public void Stop() => _serviceController.Stop();
 
-    public void WaitForStatus(ServiceControllerStatus status, TimeSpan timeout) => _serviceController.WaitForStatus(status, timeout);
+    // ServiceController has no async wait, so the blocking wait runs on a pool thread instead of the caller's.
+    public Task WaitForStatusAsync(ServiceControllerStatus status, TimeSpan timeout, CancellationToken cancellationToken) =>
+        Task.Run(() => _serviceController.WaitForStatus(status, timeout), cancellationToken);
 }

@@ -4,13 +4,13 @@ using Mycelium.Worker.Modules.Disks.Abstractions.FileSystem;
 
 namespace Mycelium.Worker.Modules.Disks.Windows.Cleaning;
 
-public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDirectory, string usersDirectory) : IDiskCleaner
+public sealed class WindowsDiskCleaner(IFileSystem fileSystem, string windowsDirectory, string usersDirectory, TimeProvider timeProvider) : IDiskCleaner
 {
     public Task<DiskCleanupResultDto> Clean(DiskCleanupOptions options, CancellationToken cancellationToken)
     {
         var targets = new List<DiskCleanupTargetDto>();
         var cleaner = new DirectoryCleaner(fileSystem);
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         foreach (var root in GetTargets(targets))
         {

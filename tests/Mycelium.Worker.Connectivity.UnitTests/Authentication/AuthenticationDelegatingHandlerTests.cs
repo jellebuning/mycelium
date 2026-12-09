@@ -57,6 +57,47 @@ public class AuthenticationDelegatingHandlerTests
     }
 
     [Test]
+    public async Task Send_WhenTwoCallsExpireTogether_RefreshesOnlyOnce()
+    {
+        using var test = await TestSession.RegisteredAsync();
+        var refreshes = 0;
+        var arrived = new TaskCompletionSource();
+        var waiting = 0;
+        var inner = new DelegateHttpMessageHandler(async request =>
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("auth/refresh", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref refreshes);
+                await Task.Delay(50);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"accessToken":"new-access","refreshToken":"new-refresh"}""", Encoding.UTF8, "application/json")
+                };
+            }
+
+            if (request.Headers.Authorization!.ToString() != "Bearer access")
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            }
+
+            // Both first attempts are on their way before either answer comes back, so both are rejected.
+            if (Interlocked.Increment(ref waiting) == 2)
+            {
+                arrived.SetResult();
+            }
+
+            await arrived.Task;
+            return new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("Expired JWT") };
+        });
+        var client = new HttpClient(new AuthenticationDelegatingHandler(test.Credentials, test.Options) { InnerHandler = inner }) { BaseAddress = test.Options.ApiBaseAddress };
+
+        var responses = await Task.WhenAll(client.GetAsync("api/v1/one"), client.GetAsync("api/v1/two"));
+
+        Assert.That(responses.Select(r => r.StatusCode), Is.All.EqualTo(HttpStatusCode.OK));
+        Assert.That(refreshes, Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task Send_OnOtherUnauthorized_ReturnsTheResponseWithoutRefreshing()
     {
         using var test = await TestSession.RegisteredAsync();

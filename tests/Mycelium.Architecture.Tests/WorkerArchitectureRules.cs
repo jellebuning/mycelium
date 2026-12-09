@@ -69,11 +69,11 @@ public class WorkerArchitectureRules
     }
 
     [Test]
-    public void Connectivity_ReferencesOnlyTheRuntimeTheKernelAbstractionsAndContracts()
+    public void Connectivity_ReferencesOnlyTheKernelAbstractionsAndContracts()
     {
         Assert.That(
             SolutionModel.Get("Mycelium.Worker.Connectivity").ProjectReferences,
-            Is.SubsetOf(new[] { "Mycelium.Worker.Abstractions", "Mycelium.Worker.Runtime", "Mycelium.Contracts" }));
+            Is.SubsetOf(new[] { "Mycelium.Worker.Abstractions", "Mycelium.Contracts" }));
     }
 
     [TestCaseSource(nameof(ModuleProjectNames))]
@@ -102,12 +102,9 @@ public class WorkerArchitectureRules
         }
     }
 
-    // Connectivity depends on the runtime (it hands commands to it); nothing else is allowed.
-    // A platform project registers its module, so it may reference that module project.
+    // A platform project registers its module, so it may reference that module project; nothing else may reference an implementation.
     private static IEnumerable<string> AllowedKernelReferences(string project) =>
-        project == "Mycelium.Worker.Connectivity" ? ["Mycelium.Worker.Runtime"]
-        : project.StartsWith(ModulePrefix, StringComparison.Ordinal) ? [$"{ModulePrefix}{ModuleOf(project)}"]
-        : [];
+        project.StartsWith(ModulePrefix, StringComparison.Ordinal) ? [$"{ModulePrefix}{ModuleOf(project)}"] : [];
 
     [Test]
     public void EveryModuleHasItsOwnAbstractionsProject()

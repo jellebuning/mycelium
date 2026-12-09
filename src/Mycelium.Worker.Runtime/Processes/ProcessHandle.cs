@@ -7,11 +7,9 @@ internal sealed class ProcessHandle(Process process) : IProcessHandle
 {
     public int ExitCode => process.ExitCode;
 
-    public string? ReadLine() => process.StandardOutput.ReadLine();
+    public async Task<string?> ReadLineAsync(CancellationToken cancellationToken = default) => await process.StandardOutput.ReadLineAsync(cancellationToken);
 
-    public string ReadToEnd() => process.StandardOutput.ReadToEnd();
-
-    public void WaitForExit() => process.WaitForExit();
+    public Task<string> ReadToEndAsync(CancellationToken cancellationToken = default) => process.StandardOutput.ReadToEndAsync(cancellationToken);
 
     public Task WaitForExitAsync(CancellationToken cancellationToken = default) => process.WaitForExitAsync(cancellationToken);
 

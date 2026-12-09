@@ -20,7 +20,7 @@ public class WindowsDiskCleanerTests
         fileSystem = Substitute.For<IFileSystem>();
         fileSystem.DirectoryExists(Arg.Any<string>()).Returns(true);
         fileSystem.GetEntries(Arg.Any<string>()).Returns([]);
-        cleaner = new WindowsDiskCleaner(fileSystem, WindowsDirectory, UsersDirectory);
+        cleaner = new WindowsDiskCleaner(fileSystem, WindowsDirectory, UsersDirectory, TimeProvider.System);
     }
 
     [Test]

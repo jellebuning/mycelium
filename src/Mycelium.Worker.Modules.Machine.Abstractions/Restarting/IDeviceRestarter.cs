@@ -4,5 +4,5 @@ namespace Mycelium.Worker.Modules.Machine.Abstractions.Restarting;
 public interface IDeviceRestarter
 {
     /// <summary>Starts a restart that happens shortly after this call returns, leaving time to report the result.</summary>
-    void ScheduleRestart();
+    Task ScheduleRestartAsync(CancellationToken cancellationToken);
 }

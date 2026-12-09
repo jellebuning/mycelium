@@ -7,7 +7,9 @@ namespace Mycelium.Worker.Modules.Disks.Windows.Reading;
 #pragma warning disable CA1416
 public sealed class WindowsDiskReader(IWmiQueryService wmiQueryService) : IDiskReader
 {
-    public List<DiskDto> Read()
+    public Task<List<DiskDto>> ReadAsync(CancellationToken cancellationToken) => Task.FromResult(ReadDisks());
+
+    private List<DiskDto> ReadDisks()
     {
         var osDir = Path.GetPathRoot(Environment.SystemDirectory);
         var health = GetHealthByDriveLetter();
