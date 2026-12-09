@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Connectivity.Api;
 using Mycelium.Worker.Connectivity.Authentication;
@@ -28,7 +30,20 @@ public static class DependencyInjection
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             })
             .ConfigurePrimaryHttpMessageHandler(CreatePrimaryHandler)
-            .AddHttpMessageHandler<AuthenticationDelegatingHandler>());
+            .AddHttpMessageHandler<AuthenticationDelegatingHandler>()
+            .AddResilienceHandler("connection-retry", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
+            {
+                // Only calls that never reached the API (refused, no DNS), e.g. while the API is still starting: nothing was sent, so repeating is safe.
+                ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException
+                {
+                    HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError
+                }),
+                BackoffType = DelayBackoffType.Exponential,
+                UseJitter = false,
+                MaxRetryAttempts = 5,
+                Delay = options.RetryDelay,
+                MaxDelay = options.MaxRetryDelay
+            })));
 
         services.AddHttpClient<DeviceRegistrationClient>();
         services.AddHttpClient<DeviceActivityClient>();

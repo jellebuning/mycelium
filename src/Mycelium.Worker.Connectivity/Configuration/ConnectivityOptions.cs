@@ -15,10 +15,10 @@ public sealed class ConnectivityOptions
 
     public TimeSpan HeartbeatInterval { get; init; } = TimeSpan.FromMinutes(1);
 
-    /// <summary>The first wait after a failed registration. It doubles on every failure up to <see cref="RegistrationMaxRetryDelay"/>.</summary>
-    public TimeSpan RegistrationRetryDelay { get; init; } = TimeSpan.FromSeconds(1);
+    /// <summary>The first wait after a failed call to the API (registration and connection retries). It doubles on every failure up to <see cref="MaxRetryDelay"/>.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(1);
 
-    public TimeSpan RegistrationMaxRetryDelay { get; init; } = TimeSpan.FromSeconds(30);
+    public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromSeconds(30);
 
     public TimeSpan HubRetryDelay { get; init; } = TimeSpan.FromSeconds(10);
 }

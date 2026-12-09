@@ -26,14 +26,14 @@ internal sealed class DeviceSession(
     public async Task RegisterAsync(CancellationToken cancellationToken)
     {
         var token = await credentials.LoadAsync();
-        var delay = options.RegistrationRetryDelay;
+        var delay = options.RetryDelay;
         while (token is null)
         {
             token = await TryRegisterAsync(cancellationToken);
             if (token is null)
             {
                 await Task.Delay(delay, cancellationToken);
-                delay = ExponentialBackoff.Next(delay, options.RegistrationMaxRetryDelay);
+                delay = ExponentialBackoff.Next(delay, options.MaxRetryDelay);
             }
         }
 

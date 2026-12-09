@@ -21,7 +21,7 @@ internal sealed class TestSession : IDisposable
             OrganisationHash = Guid.Parse("11111111-1111-1111-1111-111111111111"),
             DeviceName = "test-device",
             CredentialsPath = Path.Combine(_directory, "credentials.json"),
-            RegistrationRetryDelay = TimeSpan.Zero
+            RetryDelay = TimeSpan.Zero
         };
 
         if (stored is not null)
