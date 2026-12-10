@@ -40,7 +40,7 @@ public static class DependencyInjection
                             context.HandleResponse();
                             context.Response.StatusCode = 401;
                             var token = context.Request.Headers["Authorization"].ToString();
-                            if (token.Contains("bearer"))
+                            if (token.Contains("bearer", StringComparison.OrdinalIgnoreCase))
                             {
                                 var jwtToken = token.Replace("bearer", "", StringComparison.OrdinalIgnoreCase).Trim();
                                 if (new JwtSecurityTokenHandler().ReadToken(jwtToken).ValidTo < context.HttpContext.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime)

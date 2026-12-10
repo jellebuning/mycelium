@@ -30,7 +30,6 @@
         <ProjectReference Include="..\Mycelium.Api.Persistence.EfCore\Mycelium.Api.Persistence.EfCore.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Features.Organisations\Mycelium.Api.Features.Organisations.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Messaging.SignalR\Mycelium.Api.Messaging.SignalR.csproj" />
-        <ProjectReference Include="..\Mycelium.Api.Features.Identity\Mycelium.Api.Features.Identity.csproj" />
         <ProjectReference Include="..\Mycelium.Contracts\Mycelium.Contracts.csproj" />
     </ItemGroup>
 

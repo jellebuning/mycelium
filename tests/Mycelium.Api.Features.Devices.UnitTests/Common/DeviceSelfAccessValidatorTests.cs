@@ -1,7 +1,6 @@
 using FluentValidation;
-using Mycelium.Api.Features.Devices.v1.PingDevice;
-using Mycelium.Api.Features.Devices.v1.Disks.ReportDiskCleanupResult;
-using Mycelium.Api.Features.Devices.v1.Machine.UpdateDeviceInformation;
+using Mycelium.Api.Features.Devices.v1.Connection.PingDevice;
+using Mycelium.Api.Features.Devices.v1.Information.UpdateDeviceInformation;
 using Mycelium.Api.Features.Devices.v1.Disks.UpdateDisks;
 using Mycelium.Api.Features.Devices.v1.Security.UpdateSecurityInformation;
 using Mycelium.Api.Features.Devices.v1.Software.UpdateSoftwareInformation;
@@ -17,7 +16,6 @@ public class DeviceSelfAccessValidatorTests
         var accessor = TestHttpContextAccessorFactory.ForDevice(1);
 
         yield return new TestCaseData(new PingDeviceValidator(accessor), new PingDeviceCommand(2)).SetName("PingDevice");
-        yield return new TestCaseData(new ReportDiskCleanupResultValidator(accessor), new ReportDiskCleanupResultCommand(2, null!)).SetName("ReportDiskCleanupResult");
         yield return new TestCaseData(new UpdateDeviceInformationValidator(accessor), new UpdateDeviceInformationCommand(2, null!)).SetName("UpdateDeviceInformation");
         yield return new TestCaseData(new UpdateDisksValidator(accessor), new UpdateDisksCommand(2, [])).SetName("UpdateDisks");
         yield return new TestCaseData(new UpdateSecurityInformationValidator(accessor), new UpdateSecurityInformationCommand(2, null!)).SetName("UpdateSecurityInformation");

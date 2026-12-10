@@ -10,7 +10,12 @@ public static class SerilogExtensions
     {
         var configuration = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .MinimumLevel.Override("Microsoft", LogEventLevel.Information)            .Enrich.FromLogContext();
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
+            // Polly logs every attempt; the retry in the connectivity module logs one line per refused connection instead.
+            .MinimumLevel.Override("Polly", LogEventLevel.Fatal)
+            // The HttpClient handlers log a refused connection with its full exception, on top of that line.
+            .Filter.ByExcluding(IsUnreachableApi)
+            .Enrich.FromLogContext();
 
 #if DEBUG
         configuration.WriteTo.Console();
@@ -27,4 +32,9 @@ public static class SerilogExtensions
 
         Log.Logger = configuration.CreateLogger();
     }
+
+    private static bool IsUnreachableApi(LogEvent logEvent) =>
+        logEvent.Exception is HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError }
+        && logEvent.Properties.TryGetValue("SourceContext", out var source)
+        && source.ToString().Contains("System.Net.Http.HttpClient");
 }

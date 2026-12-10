@@ -23,6 +23,7 @@ internal sealed class ModuleRunner(
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Max(1, definition.TimeoutSeconds)), time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, timeout.Token);
 
+        logger.LogInformation("{Key} started (run {RunId}).", module.Key, runId);
         try
         {
             object? result = null;
@@ -36,6 +37,7 @@ internal sealed class ModuleRunner(
             }
 
             await ReportAsync(module, runId, startedAt, JobRunStatus.Succeeded, result, error: null, stoppingToken);
+            logger.LogInformation("{Key} succeeded in {Duration:N0} ms.", module.Key, (time.GetUtcNow().UtcDateTime - startedAt).TotalMilliseconds);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

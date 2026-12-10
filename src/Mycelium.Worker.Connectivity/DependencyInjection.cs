@@ -1,6 +1,7 @@
 ﻿using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Logging;
 using Polly;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Connectivity.Api;
@@ -33,7 +34,7 @@ public static class DependencyInjection
                 })
                 .ConfigurePrimaryHttpMessageHandler(CreatePrimaryHandler)
                 .AddHttpMessageHandler<AuthenticationDelegatingHandler>()
-                .AddResilienceHandler("connection-retry", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
+                .AddResilienceHandler("connection-retry", (pipeline, context) => pipeline.AddRetry(new HttpRetryStrategyOptions
                 {
                     // Only calls that never reached the API (refused, no DNS), e.g. while the API is still starting: nothing was sent, so repeating is safe.
                     ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException
@@ -44,7 +45,14 @@ public static class DependencyInjection
                     UseJitter = false,
                     MaxRetryAttempts = 5,
                     Delay = options.RetryDelay,
-                    MaxDelay = options.MaxRetryDelay
+                    MaxDelay = options.MaxRetryDelay,
+                    OnRetry = args =>
+                    {
+                        // One line per retry; the exception trace adds nothing for a refused connection.
+                        context.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Mycelium.Worker.Connectivity.ApiRetry")
+                            .LogWarning("The API is not reachable: {Reason}. Retry {Attempt} in {Delay}.", args.Outcome.Exception?.Message, args.AttemptNumber + 1, args.RetryDelay);
+                        return default;
+                    }
                 })));
 
             services.AddHttpClient<DeviceRegistrationClient>();
