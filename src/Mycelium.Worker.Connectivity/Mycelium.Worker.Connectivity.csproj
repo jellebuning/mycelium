@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Mycelium.Worker.Connectivity.UnitTests" />
+    <InternalsVisibleTo Include="Mycelium.Api.IntegrationTests" />
   </ItemGroup>
 
 </Project>

@@ -17,27 +17,11 @@ internal sealed class CommandChannel(
 {
     public const string HubPath = "DeviceMessageHub";
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => RunAsync(BuildConnection(), stoppingToken);
+
+    /// <summary>Wires the connection to the dispatcher and keeps it until the worker stops. A separate method so a test can bring its own connection.</summary>
+    internal async Task RunAsync(HubConnection connection, CancellationToken stoppingToken)
     {
-        var connection = new HubConnectionBuilder()
-            .WithAutomaticReconnect()
-            .WithUrl(new Uri(options.ApiBaseAddress, HubPath), opts =>
-            {
-                opts.AccessTokenProvider = () => Task.FromResult<string?>(session.AccessToken);
-
-                // Known risk, ported unchanged: any server certificate is accepted. Deferred (see docs).
-                opts.HttpMessageHandlerFactory = handler =>
-                {
-                    if (handler is HttpClientHandler clientHandler)
-                    {
-                        clientHandler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
-                    }
-
-                    return handler;
-                };
-            })
-            .Build();
-
         connection.On<RunJobMessage>(nameof(RunJobMessage), message => _ = HandleAsync(message, stoppingToken));
 
         // A command sent while the connection was down is lost, but its run is not: ask for the runs nobody claimed.
@@ -81,6 +65,28 @@ internal sealed class CommandChannel(
         }
 
         await connection.DisposeAsync();
+    }
+
+    private HubConnection BuildConnection()
+    {
+        return new HubConnectionBuilder()
+            .WithAutomaticReconnect()
+            .WithUrl(new Uri(options.ApiBaseAddress, HubPath), opts =>
+            {
+                opts.AccessTokenProvider = () => Task.FromResult<string?>(session.AccessToken);
+
+                // Known risk, ported unchanged: any server certificate is accepted. Deferred (see docs).
+                opts.HttpMessageHandlerFactory = handler =>
+                {
+                    if (handler is HttpClientHandler clientHandler)
+                    {
+                        clientHandler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
+                    }
+
+                    return handler;
+                };
+            })
+            .Build();
     }
 
     private async Task RunPendingAsync(CancellationToken cancellationToken)
