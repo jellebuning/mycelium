@@ -40,6 +40,13 @@ internal sealed class CommandChannel(
 
         connection.On<RunJobMessage>(nameof(RunJobMessage), message => _ = HandleAsync(message, stoppingToken));
 
+        // A command sent while the connection was down is lost, but its run is not: ask for the runs nobody claimed.
+        connection.Reconnected += connectionId =>
+        {
+            _ = RunPendingAsync(stoppingToken);
+            return Task.CompletedTask;
+        };
+
         while (connection.State == HubConnectionState.Disconnected && !stoppingToken.IsCancellationRequested)
         {
             try
@@ -60,6 +67,11 @@ internal sealed class CommandChannel(
             }
         }
 
+        if (connection.State == HubConnectionState.Connected)
+        {
+            _ = RunPendingAsync(stoppingToken);
+        }
+
         try
         {
             await Task.Delay(Timeout.Infinite, stoppingToken);
@@ -69,6 +81,18 @@ internal sealed class CommandChannel(
         }
 
         await connection.DisposeAsync();
+    }
+
+    private async Task RunPendingAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await dispatcher.RunPendingAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not start the pending runs.");
+        }
     }
 
     private async Task HandleAsync(RunJobMessage message, CancellationToken cancellationToken)

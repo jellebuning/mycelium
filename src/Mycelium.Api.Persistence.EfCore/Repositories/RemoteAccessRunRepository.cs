@@ -35,4 +35,13 @@ public sealed class RemoteAccessRunRepository(AppDbContext dbContext) : IRemoteA
 
         return runs.Cast<IJobRun>().ToList();
     }
+
+    async Task<List<IJobRun>> IJobRunRepository.GetPendingAsync(int deviceId, DateTime createdAfter, CancellationToken cancellationToken)
+    {
+        var runs = await dbContext.RemoteAccessRuns
+            .Where(run => run.DeviceId == deviceId && run.Status == JobRunStatus.Pending && run.StartedAt > createdAfter)
+            .ToListAsync(cancellationToken);
+
+        return runs.Cast<IJobRun>().ToList();
+    }
 }

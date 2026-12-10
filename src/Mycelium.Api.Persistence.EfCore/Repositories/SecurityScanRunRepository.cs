@@ -35,4 +35,13 @@ public sealed class SecurityScanRunRepository(AppDbContext dbContext) : ISecurit
 
         return runs.Cast<IJobRun>().ToList();
     }
+
+    async Task<List<IJobRun>> IJobRunRepository.GetPendingAsync(int deviceId, DateTime createdAfter, CancellationToken cancellationToken)
+    {
+        var runs = await dbContext.SecurityScanRuns
+            .Where(run => run.DeviceId == deviceId && run.Status == JobRunStatus.Pending && run.StartedAt > createdAfter)
+            .ToListAsync(cancellationToken);
+
+        return runs.Cast<IJobRun>().ToList();
+    }
 }

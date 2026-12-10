@@ -20,4 +20,7 @@ public interface IJobRunRepository
 
     /// <summary>Runs still Pending or Running that were started before <paramref name="startedBefore"/>.</summary>
     Task<List<IJobRun>> GetUnfinishedAsync(DateTime startedBefore, CancellationToken cancellationToken = default);
+
+    /// <summary>Runs of the device that are still Pending and were created after <paramref name="createdAfter"/>.</summary>
+    Task<List<IJobRun>> GetPendingAsync(int deviceId, DateTime createdAfter, CancellationToken cancellationToken = default);
 }

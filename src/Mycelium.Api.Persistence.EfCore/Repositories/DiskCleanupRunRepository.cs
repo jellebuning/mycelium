@@ -37,4 +37,13 @@ public sealed class DiskCleanupRunRepository(AppDbContext dbContext) : IDiskClea
 
         return runs.Cast<IJobRun>().ToList();
     }
+
+    async Task<List<IJobRun>> IJobRunRepository.GetPendingAsync(int deviceId, DateTime createdAfter, CancellationToken cancellationToken)
+    {
+        var runs = await dbContext.DiskCleanupRuns
+            .Where(run => run.DeviceId == deviceId && run.Status == JobRunStatus.Pending && run.StartedAt > createdAfter)
+            .ToListAsync(cancellationToken);
+
+        return runs.Cast<IJobRun>().ToList();
+    }
 }

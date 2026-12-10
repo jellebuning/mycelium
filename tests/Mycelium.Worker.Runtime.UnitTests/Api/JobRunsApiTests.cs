@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.Contracts.Dto.Device.DiskCleanup;
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Runtime.Api;
@@ -39,6 +40,47 @@ public class JobRunsApiTests
         var body = JsonSerializer.Deserialize<JobRunReportDto<DiskCleanupResultDto>>(request.Body, JsonSerializerOptions.Web)!;
         Assert.That(body.RunId, Is.EqualTo(9));
         Assert.That(body.Result.Targets.Single().Errors, Is.EqualTo(new[] { "warning" }));
+    }
+
+    [Test]
+    public async Task GetPendingAsync_ReadsThePendingRunsOfTheDevice()
+    {
+        var handler = FakeHttpMessageHandler.Json("""[{"runId":3,"jobKey":"restart"},{"runId":8,"jobKey":"time-sync"}]""");
+
+        var pending = await new JobRunsApi(handler.CreateDeviceClient(), TestDevice.Identity(4)).GetPendingAsync(CancellationToken.None);
+
+        Assert.That(handler.Requests.Single().Path, Is.EqualTo("/api/v1/devices/4/jobs/pending"));
+        Assert.That(pending, Is.EqualTo(new[] { new RunJobMessage(3, "restart"), new RunJobMessage(8, "time-sync") }));
+    }
+
+    [Test]
+    public async Task ClaimAsync_PostsToTheClaimEndpointAndReturnsTrueWhenTheRunIsClaimed()
+    {
+        var handler = FakeHttpMessageHandler.Json("""{"runId":7,"jobKey":"disk-cleanup"}""");
+
+        var claimed = await new JobRunsApi(handler.CreateDeviceClient(), TestDevice.Identity(4)).ClaimAsync("disk-cleanup", 7, CancellationToken.None);
+
+        Assert.That(claimed, Is.True);
+        Assert.That(handler.Requests.Single().Method, Is.EqualTo(HttpMethod.Post));
+        Assert.That(handler.Requests.Single().Path, Is.EqualTo("/api/v1/devices/4/jobs/disk-cleanup/runs/7/claim"));
+    }
+
+    [Test]
+    public async Task ClaimAsync_RunClaimedBefore_ReturnsFalse()
+    {
+        var handler = FakeHttpMessageHandler.Json("{}", HttpStatusCode.Conflict);
+
+        Assert.That(await new JobRunsApi(handler.CreateDeviceClient(), TestDevice.Identity()).ClaimAsync("restart", 1, CancellationToken.None), Is.False);
+    }
+
+    [TestCase(HttpStatusCode.NotFound)]
+    [TestCase(HttpStatusCode.InternalServerError)]
+    public void ClaimAsync_OtherErrors_Throw(HttpStatusCode status)
+    {
+        var handler = FakeHttpMessageHandler.Json("{}", status);
+        var api = new JobRunsApi(handler.CreateDeviceClient(), TestDevice.Identity());
+
+        Assert.ThrowsAsync<HttpRequestException>(() => api.ClaimAsync("restart", 1, CancellationToken.None));
     }
 
     [Test]

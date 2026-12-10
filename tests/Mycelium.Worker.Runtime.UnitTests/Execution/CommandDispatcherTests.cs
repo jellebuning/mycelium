@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using Mycelium.Contracts.DeviceMessages;
 using Mycelium.Contracts.Dto.Device.Jobs;
 using Mycelium.Worker.Abstractions.Modules;
 using Mycelium.Worker.Runtime.Api;
@@ -23,6 +24,7 @@ internal sealed class CommandDispatcherTests
         _definitionsApi = Substitute.For<IJobDefinitionsApi>();
         _moduleStatusApi = Substitute.For<IModuleStatusApi>();
         _jobRunsApi = Substitute.For<IJobRunsApi>();
+        _jobRunsApi.ClaimAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(true);
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 30, TimeSpan.Zero));
     }
 
@@ -45,6 +47,66 @@ internal sealed class CommandDispatcherTests
         await dispatcher.RunCommandAsync(9, "restart", CancellationToken.None);
 
         Assert.That(job.Runs, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Command_claims_the_run_before_it_starts_the_job()
+    {
+        var job = new FakeJob("restart");
+        var dispatcher = Create([job], Def("restart", JobKind.Job, JobTriggerType.OnCommand));
+
+        await dispatcher.RunCommandAsync(9, "restart", CancellationToken.None);
+
+        await _jobRunsApi.Received(1).ClaimAsync("restart", 9, Arg.Any<CancellationToken>());
+        Assert.That(job.Runs, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Command_for_a_run_that_was_claimed_before_does_not_start_the_job_again()
+    {
+        _jobRunsApi.ClaimAsync("restart", 9, Arg.Any<CancellationToken>()).Returns(false);
+        var job = new FakeJob("restart");
+        var dispatcher = Create([job], Def("restart", JobKind.Job, JobTriggerType.OnCommand));
+
+        await dispatcher.RunCommandAsync(9, "restart", CancellationToken.None);
+
+        Assert.That(job.Runs, Is.EqualTo(0));
+        await _jobRunsApi.DidNotReceiveWithAnyArgs().ReportFailureAsync(default!, default!, default);
+    }
+
+    [Test]
+    public async Task Pending_runs_are_claimed_and_started()
+    {
+        _jobRunsApi.GetPendingAsync(Arg.Any<CancellationToken>()).Returns([new RunJobMessage(3, "restart"), new RunJobMessage(4, "time-sync")]);
+        var restart = new FakeJob("restart");
+        var timeSync = new FakeJob("time-sync");
+        var dispatcher = Create([restart, timeSync], Def("restart", JobKind.Job, JobTriggerType.OnCommand), Def("time-sync", JobKind.Job, JobTriggerType.OnCommand));
+
+        await dispatcher.RunPendingAsync(CancellationToken.None);
+
+        Assert.That(restart.Runs, Is.EqualTo(1));
+        Assert.That(timeSync.Runs, Is.EqualTo(1));
+        await _jobRunsApi.Received(1).ClaimAsync("restart", 3, Arg.Any<CancellationToken>());
+        await _jobRunsApi.Received(1).ClaimAsync("time-sync", 4, Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task Claims_are_made_one_at_a_time_so_the_same_run_cannot_be_claimed_twice()
+    {
+        var inFlight = 0;
+        var mostInFlight = 0;
+        _jobRunsApi.ClaimAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(async _ =>
+        {
+            mostInFlight = Math.Max(mostInFlight, Interlocked.Increment(ref inFlight));
+            await Task.Delay(20);
+            Interlocked.Decrement(ref inFlight);
+            return true;
+        });
+        var dispatcher = Create([new FakeJob("restart"), new FakeJob("time-sync")], Def("restart", JobKind.Job, JobTriggerType.OnCommand), Def("time-sync", JobKind.Job, JobTriggerType.OnCommand));
+
+        await Task.WhenAll(dispatcher.RunCommandAsync(1, "restart", CancellationToken.None), dispatcher.RunCommandAsync(2, "time-sync", CancellationToken.None));
+
+        Assert.That(mostInFlight, Is.EqualTo(1));
     }
 
     [Test]
