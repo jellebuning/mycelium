@@ -24,6 +24,9 @@ internal sealed class CredentialStore(ConnectivityOptions options)
         return Current = JsonSerializer.Deserialize<DeviceTokenResponse>(content);
     }
 
+    /// <summary>Forgets the credentials in memory, so nothing is sent with them. The file is replaced by the next <see cref="SaveAsync"/>.</summary>
+    public void Forget() => Current = null;
+
     public async Task SaveAsync(DeviceTokenResponse credentials)
     {
         await _gate.WaitAsync();

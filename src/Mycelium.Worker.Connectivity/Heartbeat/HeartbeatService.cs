@@ -20,6 +20,11 @@ internal sealed class HeartbeatService(
             {
                 await api.PingAsync(stoppingToken);
             }
+            catch (HttpRequestException ex) when (ex.IsApiUnreachable)
+            {
+                // The retry already logged every attempt; the trace of a refused connection adds nothing.
+                logger.LogWarning("Heartbeat failed: {Reason}", ex.Message);
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogWarning(ex, "Heartbeat failed.");

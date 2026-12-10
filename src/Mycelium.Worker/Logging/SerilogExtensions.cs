@@ -1,3 +1,4 @@
+using Mycelium.Worker.Connectivity.Api;
 using Serilog;
 using Serilog.Events;
 
@@ -34,7 +35,7 @@ public static class SerilogExtensions
     }
 
     private static bool IsUnreachableApi(LogEvent logEvent) =>
-        logEvent.Exception is HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError }
+        logEvent.Exception is HttpRequestException exception && exception.IsApiUnreachable
         && logEvent.Properties.TryGetValue("SourceContext", out var source)
         && source.ToString().Contains("System.Net.Http.HttpClient");
 }

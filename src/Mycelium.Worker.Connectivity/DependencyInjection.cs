@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
@@ -37,10 +37,7 @@ public static class DependencyInjection
                 .AddResilienceHandler("connection-retry", (pipeline, context) => pipeline.AddRetry(new HttpRetryStrategyOptions
                 {
                     // Only calls that never reached the API (refused, no DNS), e.g. while the API is still starting: nothing was sent, so repeating is safe.
-                    ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException
-                    {
-                        HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError
-                    }),
+                    ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException exception && exception.IsApiUnreachable),
                     BackoffType = DelayBackoffType.Exponential,
                     UseJitter = false,
                     MaxRetryAttempts = 5,
