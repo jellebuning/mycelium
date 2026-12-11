@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Mycelium.Contracts.Results;
 
 namespace Mycelium.Api.Endpoints.Abstractions;
@@ -16,18 +16,18 @@ public static class ResultHttpExtensions
             };
     }
 
-    private static IResult ToProblem(Error error) =>
-        error.Type switch
+    private static IResult ToProblem(Error error)
+    {
+        if (error is { Type: ErrorType.Validation, FieldErrors: not null })
         {
-            ErrorType.Validation when error.FieldErrors is not null => TypedResults.ValidationProblem(
+            return TypedResults.ValidationProblem(
                 new Dictionary<string, string[]>(error.FieldErrors),
-                error.Description,
-                title: error.Code),
-            ErrorType.Validation => TypedResults.Problem(error.CreateProblemDetails(StatusCodes.Status400BadRequest)),
-            ErrorType.NotFound => TypedResults.NotFound(error.CreateProblemDetails(StatusCodes.Status404NotFound)),
-            ErrorType.Unauthorized => TypedResults.Problem(error.CreateProblemDetails(StatusCodes.Status401Unauthorized)),
-            ErrorType.Conflict => TypedResults.Conflict(error.CreateProblemDetails(StatusCodes.Status409Conflict)),
-            ErrorType.Forbidden => TypedResults.Problem(error.CreateProblemDetails(StatusCodes.Status403Forbidden)),
-            ErrorType.Failure or _ => TypedResults.Problem(error.CreateProblemDetails(StatusCodes.Status500InternalServerError))
-        };
+                detail: error.Description,
+                title: error.Code
+            );
+        }
+
+        // Always TypedResults.Problem (not NotFound/Conflict): it goes through IProblemDetailsService, which adds the traceId.
+        return TypedResults.Problem(error.CreateProblemDetails());
+    }
 }
