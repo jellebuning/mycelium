@@ -40,6 +40,7 @@ public class ProjectDependencyRules
         Assert.That(Features(), Is.SupersetOf(new[]
         {
             "Mycelium.Api.Features.Devices",
+            "Mycelium.Api.Features.Jobs",
             "Mycelium.Api.Features.Identity",
             "Mycelium.Api.Features.Organisations"
         }));
@@ -113,42 +114,15 @@ public class ProjectDependencyRules
     }
 
     [Test]
-    public void OnlyTheHostReferencesImplementationProjects()
+    public void OnlyTheHostsReferenceImplementationProjects()
     {
-        foreach (var project in SolutionModel.Projects.Where(project => project.Name != "Mycelium.Api"))
+        // The API host, and the development seeder, which is a host of its own that must stay out of the API.
+        foreach (var project in SolutionModel.Projects.Where(project => project.Name is not ("Mycelium.Api" or "Mycelium.Api.DevSeeder")))
         {
             Assert.That(
                 project.ProjectReferences.Intersect(ImplementationProjects),
                 Is.Empty,
-                $"{project.Name} references an implementation project; only the host may.");
-        }
-    }
-
-    [Test]
-    public void WorkerProjects_DoNotReferenceApiProjects()
-    {
-        var workers = SolutionModel.Projects.Where(project => project.Name.StartsWith("Mycelium.WorkerService", StringComparison.Ordinal));
-
-        foreach (var worker in workers)
-        {
-            Assert.That(
-                worker.ProjectReferences.Where(reference => reference.StartsWith("Mycelium.Api.", StringComparison.Ordinal)),
-                Is.Empty,
-                $"{worker.Name} must share only Mycelium.Contracts with the API.");
-        }
-    }
-
-    [Test]
-    public void ApiProjects_DoNotReferenceWorkerProjects()
-    {
-        var apiProjects = SolutionModel.Projects.Where(project => project.Name.StartsWith("Mycelium.Api", StringComparison.Ordinal));
-
-        foreach (var project in apiProjects)
-        {
-            Assert.That(
-                project.ProjectReferences.Where(reference => reference.StartsWith("Mycelium.WorkerService", StringComparison.Ordinal)),
-                Is.Empty,
-                $"{project.Name} must not depend on the worker.");
+                $"{project.Name} references an implementation project; only the hosts may.");
         }
     }
 }

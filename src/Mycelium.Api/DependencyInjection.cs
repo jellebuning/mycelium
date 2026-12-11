@@ -1,22 +1,32 @@
+using Mycelium.Api.Background;
 using Mycelium.Api.Endpoints.Pipelines;
 
 namespace Mycelium.Api;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddMediatorHandlers(this IServiceCollection services)
+    extension(IServiceCollection services)
     {
-        services.AddMediator(options =>
+        public IServiceCollection AddMediatorHandlers()
         {
-            options.ServiceLifetime = ServiceLifetime.Scoped;
-            options.PipelineBehaviors =
-            [
-                typeof(UnhandledExceptionBehavior<,>),
-                typeof(LoggingBehavior<,>),
-                typeof(ValidationBehavior<,>)
-            ];
-        });
+            services.AddMediator(options =>
+            {
+                options.ServiceLifetime = ServiceLifetime.Scoped;
+                options.PipelineBehaviors =
+                [
+                    typeof(UnhandledExceptionBehavior<,>),
+                    typeof(LoggingBehavior<,>),
+                    typeof(ValidationBehavior<,>)
+                ];
+            });
 
-        return services;
+            return services;
+        }
+
+        public IServiceCollection AddBackgroundServices()
+        {
+            services.AddHostedService<InterruptedRunSweepService>();
+            return services;
+        }
     }
 }

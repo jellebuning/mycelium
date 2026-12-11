@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mycelium.Api.Persistence\Mycelium.Api.Persistence.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Persistence.Abstractions\Mycelium.Api.Persistence.Abstractions.csproj" />
+    <ProjectReference Include="..\Mycelium.Api.Persistence.EfCore\Mycelium.Api.Persistence.EfCore.csproj" />
+  </ItemGroup>
+
+</Project>

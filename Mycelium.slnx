@@ -2,6 +2,12 @@
   <Folder Name="/files/">
     <File Path="Directory.Packages.props" />
   </Folder>
+  <Folder Name="/docker/">
+    <Project Path="docker/docker-compose.dcproj" Id="7d1c5a3e-4b8f-4e0a-9a52-3c6f1b2d8e41">
+      <BuildType Project="Debug" />
+      <Build />
+    </Project>
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Mycelium.Api.Features.Identity/Mycelium.Api.Features.Identity.csproj" />
     <Project Path="src/Mycelium.Api.Authentication.Abstractions/Mycelium.Api.Authentication.Abstractions.csproj" />
@@ -9,6 +15,7 @@
     <Project Path="src/Mycelium.Api.Endpoints.Abstractions/Mycelium.Api.Endpoints.Abstractions.csproj" />
     <Project Path="src/Mycelium.Api.Endpoints/Mycelium.Api.Endpoints.csproj" />
     <Project Path="src/Mycelium.Api.Features.Devices/Mycelium.Api.Features.Devices.csproj" />
+    <Project Path="src/Mycelium.Api.Features.Jobs/Mycelium.Api.Features.Jobs.csproj" />
     <Project Path="src/Mycelium.Api.Persistence/Mycelium.Api.Persistence.csproj" />
     <Project Path="src/Mycelium.Api.Persistence.Abstractions/Mycelium.Api.Persistence.Abstractions.csproj" />
     <Project Path="src/Mycelium.Api.Persistence.EfCore/Mycelium.Api.Persistence.EfCore.csproj" />
@@ -16,32 +23,53 @@
     <Project Path="src/Mycelium.Api.Messaging.Abstractions/Mycelium.Api.Messaging.Abstractions.csproj" />
     <Project Path="src/Mycelium.Api.Messaging.SignalR/Mycelium.Api.Messaging.SignalR.csproj" />
     <Project Path="src/Mycelium.Api/Mycelium.Api.csproj" />
+    <Project Path="src/Mycelium.Api.DevSeeder/Mycelium.Api.DevSeeder.csproj" />
     <Project Path="src/Mycelium.Contracts/Mycelium.Contracts.csproj" />
-    <Project Path="src/Mycelium.WorkerService.Common/Mycelium.WorkerService.Common.csproj" />
-    <Project Path="src/Mycelium.WorkerService.Core.Linux/Mycelium.WorkerService.Core.Linux.csproj" />
-    <Project Path="src/Mycelium.WorkerService.Core.Windows/Mycelium.WorkerService.Core.Windows.csproj" />
-    <Project Path="src/Mycelium.WorkerService.Core/Mycelium.WorkerService.Core.csproj" />
-    <Project Path="src/Mycelium.WorkerService.RemoteAccess/Mycelium.WorkerService.RemoteAccess.csproj" />
-    <Project Path="src/Mycelium.WorkerService/Mycelium.WorkerService.csproj" />
+    <Project Path="src/Mycelium.Worker.Abstractions/Mycelium.Worker.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Runtime/Mycelium.Worker.Runtime.csproj" />
+    <Project Path="src/Mycelium.Worker.Connectivity/Mycelium.Worker.Connectivity.csproj" />
+    <Project Path="src/Mycelium.Worker/Mycelium.Worker.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Software/Mycelium.Worker.Modules.Software.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Software.Windows/Mycelium.Worker.Modules.Software.Windows.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Software.Abstractions/Mycelium.Worker.Modules.Software.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Security/Mycelium.Worker.Modules.Security.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Security.Windows/Mycelium.Worker.Modules.Security.Windows.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Security.Abstractions/Mycelium.Worker.Modules.Security.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Disks/Mycelium.Worker.Modules.Disks.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Disks.Windows/Mycelium.Worker.Modules.Disks.Windows.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Disks.Linux/Mycelium.Worker.Modules.Disks.Linux.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Disks.Abstractions/Mycelium.Worker.Modules.Disks.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Machine/Mycelium.Worker.Modules.Machine.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Machine.Windows/Mycelium.Worker.Modules.Machine.Windows.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Machine.Abstractions/Mycelium.Worker.Modules.Machine.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Access.AnyDesk/Mycelium.Worker.Modules.Access.AnyDesk.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Access/Mycelium.Worker.Modules.Access.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Access.Abstractions/Mycelium.Worker.Modules.Access.Abstractions.csproj" />
+    <Project Path="src/Mycelium.Worker.Modules.Machine.Linux/Mycelium.Worker.Modules.Machine.Linux.csproj" />
+    <Project Path="src/Mycelium.Worker.Platform.Windows/Mycelium.Worker.Platform.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Mycelium.Architecture.Tests/Mycelium.Architecture.Tests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Runtime.UnitTests/Mycelium.Worker.Runtime.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Connectivity.UnitTests/Mycelium.Worker.Connectivity.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.UnitTests/Mycelium.Worker.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Modules.Software.UnitTests/Mycelium.Worker.Modules.Software.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Modules.Security.UnitTests/Mycelium.Worker.Modules.Security.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Modules.Disks.UnitTests/Mycelium.Worker.Modules.Disks.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Modules.Machine.UnitTests/Mycelium.Worker.Modules.Machine.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Worker.Modules.Access.UnitTests/Mycelium.Worker.Modules.Access.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Authentication.UnitTests/Mycelium.Api.Authentication.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Endpoints.UnitTests/Mycelium.Api.Endpoints.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Contracts.UnitTests/Mycelium.Contracts.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Features.Identity.UnitTests/Mycelium.Api.Features.Identity.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Features.Devices.UnitTests/Mycelium.Api.Features.Devices.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Api.Features.Jobs.UnitTests/Mycelium.Api.Features.Jobs.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Integration.Tests/Mycelium.Api.IntegrationTests.csproj" />
     <Project Path="tests/Mycelium.Api.Features.Organisations.UnitTests/Mycelium.Api.Features.Organisations.UnitTests.csproj" />
+    <Project Path="tests/Mycelium.Api.DevSeeder.UnitTests/Mycelium.Api.DevSeeder.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Messaging.SignalR.UnitTests/Mycelium.Api.Messaging.SignalR.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Persistence.EfCore.IntegrationTests/Mycelium.Api.Persistence.EfCore.IntegrationTests.csproj" />
     <Project Path="tests/Mycelium.Api.Persistence.EfCore.UnitTests/Mycelium.Api.Persistence.EfCore.UnitTests.csproj" />
     <Project Path="tests/Mycelium.Api.Persistence.UnitTests/Mycelium.Api.Persistence.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.UnitTests/Mycelium.WorkerService.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.Common.UnitTests/Mycelium.WorkerService.Common.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.Core.UnitTests/Mycelium.WorkerService.Core.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.Core.Windows.UnitTests/Mycelium.WorkerService.Core.Windows.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.Core.Linux.UnitTests/Mycelium.WorkerService.Core.Linux.UnitTests.csproj" />
-    <Project Path="tests/Mycelium.WorkerService.RemoteAccess.UnitTests/Mycelium.WorkerService.RemoteAccess.UnitTests.csproj" />
   </Folder>
 </Solution>

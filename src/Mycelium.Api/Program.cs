@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Mycelium.Api;
 using Mycelium.Api.Authentication;
 using Mycelium.Api.Endpoints;
+using Mycelium.Api.Features.Jobs;
 using Mycelium.Api.Messaging.SignalR;
 using Mycelium.Api.Messaging.SignalR.Hubs;
 using Mycelium.Api.Persistence.Abstractions;
@@ -23,6 +24,8 @@ try
 
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddMediatorHandlers();
+    builder.Services.AddJobsFeature();
+    builder.Services.AddBackgroundServices();
 
     builder.Services.Configure<JsonOptions>(options =>
     {

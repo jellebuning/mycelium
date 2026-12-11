@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Mycelium.Api.Persistence.Entities;
 
@@ -20,6 +20,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
     public DbSet<DeviceSoftware> DeviceSoftware { get; init; }
     public DbSet<DiskCleanupRun> DiskCleanupRuns { get; init; }
     public DbSet<DiskCleanupRunTarget> DiskCleanupRunTargets { get; init; }
+    public DbSet<RestartRun> RestartRuns { get; init; }
+    public DbSet<RemoteAccessRun> RemoteAccessRuns { get; init; }
+    public DbSet<SecurityScanRun> SecurityScanRuns { get; init; }
+    public DbSet<TimeSyncRun> TimeSyncRuns { get; init; }
+    public DbSet<JobDefinition> JobDefinitions { get; init; }
+    public DbSet<DeviceJobOverride> DeviceJobOverrides { get; init; }
+    public DbSet<ModuleStatus> ModuleStatuses { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,6 +1,4 @@
 namespace Mycelium.Contracts.Dto.Device.DiskCleanup;
 
-public sealed record DiskCleanupResultDto(
-    DateTime StartedAt,
-    DateTime CompletedAt,
-    List<DiskCleanupTargetDto> Targets);
+/// <summary>The typed result of a disk cleanup run. Timing and run id travel in the surrounding job run report.</summary>
+public sealed record DiskCleanupResultDto(List<DiskCleanupTargetDto> Targets);

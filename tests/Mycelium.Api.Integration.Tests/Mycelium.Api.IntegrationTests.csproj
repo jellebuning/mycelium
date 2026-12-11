@@ -13,6 +13,7 @@
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="NSubstitute" />
         <PackageReference Include="NUnit" />
         <PackageReference Include="NUnit3TestAdapter" />
         <PackageReference Include="GitHubActionsTestLogger">
@@ -23,6 +24,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\src\Mycelium.Api\Mycelium.Api.csproj" />
+      <ProjectReference Include="..\..\src\Mycelium.Worker.Connectivity\Mycelium.Worker.Connectivity.csproj" />
     </ItemGroup>
 
 </Project>

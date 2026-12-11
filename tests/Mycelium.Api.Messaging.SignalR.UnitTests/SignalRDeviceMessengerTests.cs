@@ -10,11 +10,10 @@ namespace Mycelium.Api.Messaging.SignalR.UnitTests;
 
 public sealed class SignalRDeviceMessengerTests
 {
-    private static readonly DiskCleanupMessage CleanupMessage = new(TimeSpan.FromHours(24), TimeSpan.FromDays(7));
+    private static readonly RunJobMessage Message = new(5, "disk-cleanup");
 
     private IDeviceMessageHub targetClient = null!;
     private IDeviceMessageHub otherClient = null!;
-    private IHubClients<IDeviceMessageHub> clients = null!;
     private DeviceConnectionTracker tracker = null!;
     private SignalRDeviceMessenger messenger = null!;
 
@@ -23,10 +22,8 @@ public sealed class SignalRDeviceMessengerTests
     {
         targetClient = Substitute.For<IDeviceMessageHub>();
         otherClient = Substitute.For<IDeviceMessageHub>();
-        clients = Substitute.For<IHubClients<IDeviceMessageHub>>();
+        var clients = Substitute.For<IHubClients<IDeviceMessageHub>>();
         clients.Clients(Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { "target" }))).Returns(targetClient);
-        clients.Client("target").Returns(targetClient);
-        clients.Client("other").Returns(otherClient);
         clients.Clients(Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { "other" }))).Returns(otherClient);
         var hubContext = Substitute.For<IHubContext<DeviceMessageHub, IDeviceMessageHub>>();
         hubContext.Clients.Returns(clients);
@@ -38,65 +35,29 @@ public sealed class SignalRDeviceMessengerTests
     }
 
     [Test]
-    public async Task SendSecurityScanRequestAsync_SendsOnlyToTheTargetDevice()
+    public async Task SendRunJobAsync_SendsOnlyToTheTargetDevice()
     {
-        var sent = await messenger.SendSecurityScanRequestAsync(1);
+        var sent = await messenger.SendRunJobAsync(1, Message);
 
         Assert.That(sent, Is.True);
-        await targetClient.Received(1).SecurityScanMessage(Arg.Any<SecurityScanMessage>());
-        await otherClient.DidNotReceiveWithAnyArgs().SecurityScanMessage(default!);
+        await targetClient.Received(1).RunJobMessage(Message);
+        await otherClient.DidNotReceiveWithAnyArgs().RunJobMessage(default!);
     }
 
     [Test]
-    public async Task SendRestartRequestAsync_SendsOnlyToTheTargetDevice()
+    public async Task SendRunJobAsync_DeviceWithoutAConnection_ReturnsFalseAndSendsNothing()
     {
-        var sent = await messenger.SendRestartRequestAsync(2);
+        Assert.That(await messenger.SendRunJobAsync(99, Message), Is.False);
 
-        Assert.That(sent, Is.True);
-        await otherClient.Received(1).RestartDeviceMessage(Arg.Any<RestartDeviceMessage>());
-        await targetClient.DidNotReceiveWithAnyArgs().RestartDeviceMessage(default!);
+        await targetClient.DidNotReceiveWithAnyArgs().RunJobMessage(default!);
+        await otherClient.DidNotReceiveWithAnyArgs().RunJobMessage(default!);
     }
 
     [Test]
-    public async Task SendDiskCleanupRequestAsync_SendsTheMessageToTheTargetDevice()
-    {
-        var sent = await messenger.SendDiskCleanupRequestAsync(1, CleanupMessage);
-
-        Assert.That(sent, Is.True);
-        await targetClient.Received(1).DiskCleanupMessage(CleanupMessage);
-        await otherClient.DidNotReceiveWithAnyArgs().DiskCleanupMessage(default!);
-    }
-
-    [Test]
-    public async Task SendRemoteAccessRequestAsync_SendsToTheTargetDevice()
-    {
-        targetClient.RemoteAccessMessage(Arg.Any<RemoteAccessMessage>())
-            .Returns(Task.FromResult(new RemoteAccessResponseMessage("target")));
-
-        var sent = await messenger.SendRemoteAccessRequestAsync(1);
-
-        Assert.That(sent, Is.True);
-        await targetClient.Received(1).RemoteAccessMessage(Arg.Any<RemoteAccessMessage>());
-        await otherClient.DidNotReceiveWithAnyArgs().RemoteAccessMessage(default!);
-    }
-
-    [Test]
-    public async Task Send_DeviceWithoutAConnection_ReturnsFalseAndSendsNothing()
-    {
-        Assert.That(await messenger.SendSecurityScanRequestAsync(99), Is.False);
-        Assert.That(await messenger.SendRestartRequestAsync(99), Is.False);
-        Assert.That(await messenger.SendDiskCleanupRequestAsync(99, CleanupMessage), Is.False);
-        Assert.That(await messenger.SendRemoteAccessRequestAsync(99), Is.False);
-
-        await targetClient.DidNotReceiveWithAnyArgs().SecurityScanMessage(default!);
-        await otherClient.DidNotReceiveWithAnyArgs().RestartDeviceMessage(default!);
-    }
-
-    [Test]
-    public async Task Send_AfterTheDeviceDisconnected_ReturnsFalse()
+    public async Task SendRunJobAsync_AfterTheDeviceDisconnected_ReturnsFalse()
     {
         tracker.Remove("target");
 
-        Assert.That(await messenger.SendRestartRequestAsync(1), Is.False);
+        Assert.That(await messenger.SendRunJobAsync(1, Message), Is.False);
     }
 }

@@ -22,6 +22,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\src\Mycelium.Api.Endpoints.Abstractions\Mycelium.Api.Endpoints.Abstractions.csproj" />
       <ProjectReference Include="..\..\src\Mycelium.Api.Features.Devices\Mycelium.Api.Features.Devices.csproj" />
+      <ProjectReference Include="..\..\src\Mycelium.Api.Features.Jobs\Mycelium.Api.Features.Jobs.csproj" />
       <ProjectReference Include="..\..\src\Mycelium.Api.Features.Identity\Mycelium.Api.Features.Identity.csproj" />
       <ProjectReference Include="..\..\src\Mycelium.Api.Features.Organisations\Mycelium.Api.Features.Organisations.csproj" />
     </ItemGroup>

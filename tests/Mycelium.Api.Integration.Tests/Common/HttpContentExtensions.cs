@@ -4,9 +4,12 @@ namespace Mycelium.Api.IntegrationTests.Common;
 
 public static class HttpContentExtensions
 {
-    public static Task<T?> DeserializeAsync<T>(this HttpContent content, CancellationToken cancellationToken = default, JsonSerializerOptions? serializerOptions = null)
+    extension(HttpContent content)
     {
-        var options = serializerOptions ?? new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-        return content.ReadFromJsonAsync<T>(options, cancellationToken);
+        public Task<T?> DeserializeAsync<T>(CancellationToken cancellationToken = default, JsonSerializerOptions? serializerOptions = null)
+        {
+            var options = serializerOptions ?? new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            return content.ReadFromJsonAsync<T>(options, cancellationToken);
+        }
     }
 }

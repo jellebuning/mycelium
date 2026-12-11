@@ -8,6 +8,19 @@ public class DeviceConfiguration : IEntityTypeConfiguration<Device>
 {
     public void Configure(EntityTypeBuilder<Device> builder)
     {
+        // The device owns these one-to-one rows: the key sits on the child, so deleting a device deletes them.
+        builder.HasOne(device => device.DeviceInformation)
+            .WithOne()
+            .HasForeignKey<DeviceInformation>("DeviceId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(device => device.DeviceSecurity)
+            .WithOne()
+            .HasForeignKey<DeviceSecurity>("DeviceId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(device => device.Disks)
             .WithOne()
             .HasForeignKey("DeviceId")

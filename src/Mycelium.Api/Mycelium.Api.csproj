@@ -26,10 +26,10 @@
         <ProjectReference Include="..\Mycelium.Api.Authentication\Mycelium.Api.Authentication.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Endpoints\Mycelium.Api.Endpoints.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Features.Devices\Mycelium.Api.Features.Devices.csproj" />
+        <ProjectReference Include="..\Mycelium.Api.Features.Jobs\Mycelium.Api.Features.Jobs.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Persistence.EfCore\Mycelium.Api.Persistence.EfCore.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Features.Organisations\Mycelium.Api.Features.Organisations.csproj" />
         <ProjectReference Include="..\Mycelium.Api.Messaging.SignalR\Mycelium.Api.Messaging.SignalR.csproj" />
-        <ProjectReference Include="..\Mycelium.Api.Features.Identity\Mycelium.Api.Features.Identity.csproj" />
         <ProjectReference Include="..\Mycelium.Contracts\Mycelium.Contracts.csproj" />
     </ItemGroup>
 

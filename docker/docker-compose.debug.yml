@@ -1,0 +1,89 @@
+# Database + Api + Worker in Docker, for debugging from Visual Studio (profile "Docker Compose" of docker-compose.dcproj).
+#
+# The seeder migrates the database and creates the development organisation before the Api starts; the worker registers with it.
+# The container is Linux, so only the Linux modules run. Run the Mycelium.Worker project profile for the Windows modules.
+name: mycelium
+
+# The development organisation: the seeder creates it and the worker registers with it.
+x-database-connection: &database_connection "Server=tcp:mycelium.db;Database=master;User=sa;Password=3I+J4qEi#%+kLkpD5Qn;TrustServerCertificate=True"
+x-organisation-hash: &organisation_hash "3E9511B0-ED4F-43E5-B34F-782A50186C99"
+
+services:
+  mycelium.api:
+    container_name: "mycelium.api"
+    image: mycelium.api
+    networks:
+      - mycelium_network
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Api/Dockerfile
+    ports:
+      - "7000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development" # "Development" | "Production" | "Staging"
+      ConnectionStrings__Database: *database_connection
+    depends_on:
+      mycelium.db:
+        condition: service_healthy
+      mycelium.seeder:
+        condition: service_completed_successfully
+
+  mycelium.worker:
+    container_name: "mycelium.worker"
+    image: mycelium.worker
+    networks:
+      - mycelium_network
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Worker/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: "Development"
+      # A setting and not an argument, because the Visual Studio debugger starts the worker itself. The seeder creates this organisation.
+      OrganisationHash: *organisation_hash
+      ConnectionStrings__Api: "http://mycelium.api:8080"
+      # Inside the container only. Visual Studio mounts the project folder as /app, so a file next to the binaries would be
+      # written to your disk and outlive the database.
+      Worker__CredentialsPath: "/tmp/credentials.json"
+    tmpfs:
+      - /tmp
+    depends_on:
+      - mycelium.api
+
+  # Development only: migrates the database and creates the organisation the worker registers with.
+  # A separate program, so the API and production contain no seed code and no fixed hash.
+  mycelium.seeder:
+    container_name: "mycelium.seeder"
+    image: mycelium.seeder
+    networks:
+      - mycelium_network
+    restart: "no"
+    build:
+      context: ..
+      dockerfile: src/Mycelium.Api.DevSeeder/Dockerfile
+    environment:
+      ConnectionStrings__Database: *database_connection
+      OrganisationHash: *organisation_hash
+    depends_on:
+      mycelium.db:
+        condition: service_healthy
+
+  mycelium.db:
+    image: "mcr.microsoft.com/mssql/server:2019-latest"
+    environment:
+      SA_PASSWORD: "3I+J4qEi#%+kLkpD5Qn"
+      ACCEPT_EULA: "Y"
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$SA_PASSWORD" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    container_name: "mycelium.db"
+    networks:
+      - mycelium_network
+    ports:
+      - "1433:1433"
+
+networks:
+  mycelium_network:
+    driver: bridge
