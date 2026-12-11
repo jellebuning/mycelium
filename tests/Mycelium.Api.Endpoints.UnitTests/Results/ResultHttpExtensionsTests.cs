@@ -52,10 +52,11 @@ public class ResultHttpExtensionsTests
     {
         Result<int> result = Error.NotFound("Device.NotFound", "Device with ID 3 was not found.");
 
-        var httpResult = (NotFound<ProblemDetails>)result.ToHttpResult();
+        var httpResult = (ProblemHttpResult)result.ToHttpResult();
 
-        Assert.That(httpResult.Value!.Title, Is.EqualTo("Device.NotFound"));
-        Assert.That(httpResult.Value.Detail, Is.EqualTo("Device with ID 3 was not found."));
+        Assert.That(httpResult.ProblemDetails.Title, Is.EqualTo("Device.NotFound"));
+        Assert.That(httpResult.ProblemDetails.Detail, Is.EqualTo("Device with ID 3 was not found."));
+        Assert.That(httpResult.StatusCode, Is.EqualTo(404));
     }
 
     [Test]
