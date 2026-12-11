@@ -74,17 +74,6 @@ internal sealed class CommandChannel(
             .WithUrl(new Uri(options.ApiBaseAddress, HubPath), opts =>
             {
                 opts.AccessTokenProvider = () => Task.FromResult<string?>(session.AccessToken);
-
-                // Known risk, ported unchanged: any server certificate is accepted. Deferred (see docs).
-                opts.HttpMessageHandlerFactory = handler =>
-                {
-                    if (handler is HttpClientHandler clientHandler)
-                    {
-                        clientHandler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
-                    }
-
-                    return handler;
-                };
             })
             .Build();
     }

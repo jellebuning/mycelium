@@ -18,7 +18,7 @@ public class DeviceHttpClientTests
         services.AddWorkerConnectivity(test.Options);
         services.AddHttpClient("module").ConfigurePrimaryHttpMessageHandler(() => handler);
         await using var provider = services.BuildServiceProvider();
-        await provider.GetRequiredService<CredentialStore>().LoadAsync();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
 
         await provider.GetRequiredService<IHttpClientFactory>().CreateClient("module").GetAsync("7/jobs");
 
@@ -35,7 +35,7 @@ public class DeviceHttpClientTests
         services.AddWorkerConnectivity(test.Options);
         services.AddHttpClient("module").ConfigurePrimaryHttpMessageHandler(() => handler);
         await using var provider = services.BuildServiceProvider();
-        await provider.GetRequiredService<CredentialStore>().LoadAsync();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
 
         await provider.GetRequiredService<IHttpClientFactory>().CreateClient("module").GetAsync("https://elsewhere.test/file");
 
@@ -77,7 +77,7 @@ public class DeviceHttpClientTests
         services.AddWorkerConnectivity(test.Options);
         services.AddHttpClient("module").ConfigurePrimaryHttpMessageHandler(() => handler);
         var provider = services.BuildServiceProvider();
-        await provider.GetRequiredService<CredentialStore>().LoadAsync();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
         return provider;
     }
 
@@ -88,7 +88,7 @@ public class DeviceHttpClientTests
         var services = new ServiceCollection();
         services.AddWorkerConnectivity(test.Options);
         await using var provider = services.BuildServiceProvider();
-        await provider.GetRequiredService<CredentialStore>().LoadAsync();
+        await provider.GetRequiredService<DeviceSession>().RegisterAsync(CancellationToken.None);
 
         Assert.That(provider.GetRequiredService<IDeviceIdentity>().DeviceId, Is.EqualTo(7));
     }

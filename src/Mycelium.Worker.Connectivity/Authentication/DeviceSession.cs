@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.Extensions.Logging;
 using Mycelium.Worker.Abstractions.Api;
 using Mycelium.Worker.Abstractions.Retry;
@@ -23,63 +22,23 @@ internal sealed class DeviceSession(
 
     private DeviceTokenResponse Current => credentials.Current ?? throw new InvalidOperationException("The device is not registered yet.");
 
-    /// <summary>
-    /// Uses the stored credentials when the API still knows the device, and registers it otherwise (also when the API
-    /// forgot it, e.g. after a database reset). Retries until the API is reachable.
-    /// </summary>
+    /// <summary>Loads the stored credentials, or registers the device, retrying until the API accepts it.</summary>
     public async Task RegisterAsync(CancellationToken cancellationToken)
     {
         var token = await credentials.LoadAsync();
         var delay = options.RetryDelay;
-        while (true)
+        while (token is null)
         {
+            token = await TryRegisterAsync(cancellationToken);
             if (token is null)
             {
-                token = await TryRegisterAsync(cancellationToken);
-                if (token is not null)
-                {
-                    await credentials.SaveAsync(token);
-                    return;
-                }
+                await Task.Delay(delay, cancellationToken);
+                delay = ExponentialBackoff.Next(delay, options.MaxRetryDelay);
             }
-            else
-            {
-                switch (await CheckStoredAsync(token, cancellationToken))
-                {
-                    case StoredCredentials.Known:
-                        return;
-                    case StoredCredentials.Unknown:
-                        logger.LogWarning("The API does not know device {Id} any more, so it is registered again.", token.Id);
-                        credentials.Forget();
-                        token = null;
-                        continue;
-                }
-            }
-
-            await Task.Delay(delay, cancellationToken);
-            delay = ExponentialBackoff.Next(delay, options.MaxRetryDelay);
         }
+
+        await credentials.SaveAsync(token);
     }
-
-    private async Task<StoredCredentials> CheckStoredAsync(DeviceTokenResponse stored, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await registrationClient.IsKnownAsync(stored.Id, cancellationToken) ? StoredCredentials.Known : StoredCredentials.Unknown;
-        }
-        catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        {
-            // The token was expired and the API refused to refresh it: it does not know this device (or its refresh token).
-            return StoredCredentials.Unknown;
-        }
-        catch (HttpRequestException ex)
-        {
-            logger.LogWarning("The API is not reachable, so the stored credentials of device {Id} cannot be checked: {Reason}. Retrying.", stored.Id, ex.Message);
-            return StoredCredentials.Unreachable;
-        }
-    }
-
-    private enum StoredCredentials { Known, Unknown, Unreachable }
 
     private async Task<DeviceTokenResponse?> TryRegisterAsync(CancellationToken cancellationToken)
     {

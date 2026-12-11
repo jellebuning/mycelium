@@ -30,17 +30,11 @@ internal sealed class TestSession : IDisposable
         }
 
         var registrationClient = new DeviceRegistrationClient(
-            new HttpClient(registration ?? new FakeHttpMessageHandler(KnownDevice)) { BaseAddress = new Uri(Options.ApiBaseAddress, "api/v1/devices/") });
+            new HttpClient(registration ?? new FakeHttpMessageHandler(_ => throw new InvalidOperationException("No registration expected."))) { BaseAddress = new Uri(Options.ApiBaseAddress, "api/v1/devices/") });
 
         Credentials = new CredentialStore(Options);
         Session = new DeviceSession(Credentials, Options, registrationClient, NullLogger<DeviceSession>.Instance);
     }
-
-    /// <summary>The default API: it knows the stored device (answers its ping) and expects no registration.</summary>
-    private static HttpResponseMessage KnownDevice(HttpRequestMessage request) =>
-        request.RequestUri!.AbsolutePath.EndsWith("/ping", StringComparison.Ordinal)
-            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK)
-            : throw new InvalidOperationException("No registration expected.");
 
     public ConnectivityOptions Options { get; }
 
